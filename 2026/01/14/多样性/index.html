@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kjore">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kjore.github.io/2026/01/14/多样性/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:type" content="article">
+<meta property="og:title" content="提高大模型生成多样性的方法综述">
+<meta property="og:url" content="https://kjore.github.io/2026/01/14/%E5%A4%9A%E6%A0%B7%E6%80%A7/index.html">
+<meta property="og:site_name" content="kjore&#39;s blog">
+<meta property="og:description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kjore.github.io/img/head.png">
+<meta property="article:published_time" content="2026-01-13T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-08T13:58:37.000Z">
+<meta property="article:author" content="kjore">
+<meta property="article:tag" content="综述">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kjore.github.io/img/head.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/head.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/head.png">
+    <meta name="theme-color" content="#38BDF8">
+    <link rel="shortcut icon" href="/img/head.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            提高大模型生成多样性的方法综述 | kjore&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>(function(){var k='REDEFINE-THEME-STATUS';if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify({isDark:true}));document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';if(document.body){document.body.classList.add('dark-mode');document.body.classList.remove('light-mode');}}})();</script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kjore.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.75,"image_border_radius":"12px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":true,"family":"JetBrains Mono","url":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-dark.webp","skip_dirs":[]}},"colors":{"primary":"#38BDF8","secondary":null,"default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":true,"family":"Noto Sans SC","url":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1040px","sidebar_width":"220px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/head.png","description":"kjore 的技术博客 — AI/LLM、数据库与计算机系统学习笔记"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"kjore's blog","subtitle":{"text":["路虽远，行则将至","事虽难，不做不成","AI · Database · Systems"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":90,"backing_speed":60,"starting_delay":400,"backing_delay":1800,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#f1f5f9"},"text_style":{"title_size":"3rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/kjore"},{"icon":"fa-brands fa-zhihu","url":"https://www.zhihu.com/people/19-30-31-12"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#0b0e14","right":"#0b0e14","transparency":75},"width":{"home":"1200px","pages":"1040px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"专注 AI / LLM、数据库与计算机系统学习笔记","show_on_mobile":true,"links":{"归档":{"path":"/archives","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories","icon":"fa-regular fa-folder"},"标签":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":4}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-terminal\" style=\"color: #38BDF8\"></i>","start":"2025/10/21 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2025/10/21 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="kjore's blog" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/head.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                kjore&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                        >
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/link"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/link"
+                        >
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">提高大模型生成多样性的方法综述</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/head.png">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kjore</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-01-14</span>
+        <span class="mobile">2026-01-14</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-07-08 21:58:37</span>
+            <span class="mobile">2026-07-08 21:58:37</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/LLM/">LLM</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/%E7%BB%BC%E8%BF%B0/">综述</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>3.4k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>13 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h1 id="temperature和top-p采样"><a href="#temperature和top-p采样" class="headerlink" title="temperature和top-p采样"></a>temperature和top-p采样</h1><p>在生成文本时，调整采样策略可以显著影响输出的多样性。两种常用的方法是temperature采样和top-p采样。<br>temperature和Top-p都是</p>
+<p>高-&gt;随机，有创造力。</p>
+<p>低-&gt;确定，偏向保守。</p>
+<h2 id="原理"><a href="#原理" class="headerlink" title="原理"></a>原理</h2><p>大模型核心任务是预测下一个最可能出现的词，该过程分为生成分数、转换概率、加权采样三个关键步骤。<br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768549672040.png"
+                     
+                ></p>
+<h3 id="生成分数"><a href="#生成分数" class="headerlink" title="生成分数"></a><strong>生成分数</strong></h3><p>大模型会为其词汇表中所有词（数量通常为几万到几十万）打分，该分数在 AI 领域称为 logit。以用户问题 “可以给我推荐一个讲 ai 的技术频道吗？” 为例，模型会对相关词进行打分，实际应用中通常展示分数最高的前几个词。</p>
+<h3 id="转换概率"><a href="#转换概率" class="headerlink" title="转换概率"></a>转换概率</h3><p>通过 softmax 函数将分数转换为概率，公式为</p>
+<div class="mathjax-display">
+$$
+\sigma(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}
+$$
+</div>
+<p><strong>其中</strong>$z_i$为第 i 个词的分数，K 为词的总量。转换后得到每个词的输出概率，使模型能按概率预测下一个词。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768549921177.png"
+                     
+                ></p>
+<h3 id="加权采样"><a href="#加权采样" class="headerlink" title="加权采样"></a>加权采样</h3><p>根据概率生成预测值的过程称为加权采样。将每个词的概率对应分配到 0-100 的数轴区间，生成随机数，随机数落到哪个区间就选择对应词，以实现按概率输出。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768550058295.png"
+                     
+                ></p>
+<h3 id="temperature-的作用"><a href="#temperature-的作用" class="headerlink" title="temperature 的作用"></a>temperature 的作用</h3><p>temperature（温度）与 softmax 函数相关，完整公式为</p>
+<div class="mathjax-display">
+$$
+\sigma(z_i) = \frac{e^{z_i / t}}{\sum_{j=1}^{K} e^{z_j / t}}
+$$
+</div>
+<p>T为 temperature 值。T 值改变会影响不同词的概率差距，T越小，高分词与低分词概率差距越大，模型回答越保守稳定；T越大，概率差距越小，输出越随机多样。</p>
+<p>如下图所示，T值越小，会将每个词之间概率差距拉大，更容易选到原先概率最高的那个词。所以低温稳定。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768550552531.png"
+                     
+                ></p>
+<h3 id="topp-的作用"><a href="#topp-的作用" class="headerlink" title="topp 的作用"></a>topp 的作用</h3><p>topp 全称 top cumulative probability（最高累加概率），是概率阈值。从概率最高的词开始累加，当累加概率达到设定阈值 p 时，保留这些词，丢弃剩余长尾词，再将保留词的概率按比例放大至总和为 1 后进行采样，用于切断低概率长尾词，保证回答不跑题。</p>
+<p>如图，当top_p&#x3D;0.9时，“自行车”和“hello”这两个词就被丢弃掉了。接着需要将剩下的三个词按比例重新放大成100，再进行采样。如此一来，top_p越大，保留的词就越多，输出越多样。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768550706523.png"
+                     
+                ><br><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/%E5%A4%9A%E6%A0%B7%E6%80%A7/1768550732680.png"
+                     
+                ></p>
+<h1 id="通过自适应解码改进开放式文本生成"><a href="#通过自适应解码改进开放式文本生成" class="headerlink" title="通过自适应解码改进开放式文本生成"></a>通过自适应解码改进开放式文本生成</h1><p><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2402.18223" >[2402.18223] 通过自适应解码改进开放式文本生成 — [2402.18223] Improving Open-Ended Text Generation via Adaptive Decoding<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h2 id="工作原理"><a href="#工作原理" class="headerlink" title="工作原理"></a>工作原理</h2><h3 id="HEXO-MATH-INLINE-9-END：熵-Entropy-——-衡量“模型有多懵”"><a href="#HEXO-MATH-INLINE-9-END：熵-Entropy-——-衡量“模型有多懵”" class="headerlink" title="$H(X)$：熵 (Entropy) —— 衡量“模型有多懵”"></a><strong>$H(X)$</strong>：熵 (Entropy) —— 衡量“模型有多懵”</h3><div class="mathjax-display">
+$$
+H(X) = -\sum_{x \in V} p(x) \log p(x)
+$$
+</div>
+<ul>
+<li><strong>直观理解</strong> ：熵是信息论中衡量“不确定性”的指标。p(x)是x归一化后的概率。</li>
+<li><strong>在 LLM 中意味着什么</strong> ：<ul>
+<li><strong>高熵（High Entropy）</strong> ：模型预测的概率分布很“平”，很多词的概率差不多（比如在写小说时，下一个词可能有几十种选法），模型处于“纠结”状态。</li>
+<li><strong>低熵（Low Entropy）</strong> ：分布很“尖”，某个词的概率极大（比如填空“一加一等于_”），模型非常笃定。</li>
+</ul>
+</li>
+<li><strong>局限性</strong> ：熵的绝对值受词表大小 <strong>$|V|$</strong> 的影响。一个拥有 10 万词表的模型和一个 3 万词表的模型，即便它们一样“懵”，算出来的 <strong>$H(X)$</strong> 也不一样，无法直接比较。</li>
+</ul>
+<hr>
+<h3 id="HEXO-MATH-INLINE-12-END：置信度-——-把“确定性”标准化"><a href="#HEXO-MATH-INLINE-12-END：置信度-——-把“确定性”标准化" class="headerlink" title="$Conf(X)$：置信度 —— 把“确定性”标准化"></a><strong>$Conf(X)$</strong>：置信度 —— 把“确定性”标准化</h3><div class="mathjax-display">
+$$
+Conf(X) = 1 + \frac{\sum p(x) \log p(x)}{\log|V|} = 1 - \frac{H(X)}{\log|V|}
+$$
+</div>
+<ul>
+<li><strong>为什么这么改写</strong> ：注意公式后半部分 <strong>$\frac{H(X)}{\log|V|}$</strong>。在词表为 <strong>$|V|$</strong> 的情况下，最大可能的熵是 <strong>$\log|V|$</strong>（即所有词概率均等）。用当前的熵除以最大熵，得到的是一个 <strong>0 到 1 之间的比例</strong> 。</li>
+<li><strong>物理意义</strong> ：</li>
+<li><strong>$Conf(X) \approx 1$</strong> ：模型极其确定。</li>
+<li><strong>$Conf(X) \approx 0$</strong> ：模型完全在瞎猜（随机分布）。</li>
+<li><strong>核心作用</strong> ：它消除不同模型、不同词表大小之间的差异。无论你用 Llama-3 还是 Qwen，置信度 0.9 的含义是统一的，这为设置<strong>统一的阈值</strong>打下了基础。</li>
+</ul>
+<hr>
+<h3 id="HEXO-MATH-INLINE-18-END：增量置信度-——-寻找“性价比”的拐点"><a href="#HEXO-MATH-INLINE-18-END：增量置信度-——-寻找“性价比”的拐点" class="headerlink" title="$\Delta Conf$：增量置信度 —— 寻找“性价比”的拐点"></a><strong>$\Delta Conf$</strong>：增量置信度 —— 寻找“性价比”的拐点</h3><p>这是这篇论文最精妙的地方。在解码的每一步，我们按概率从大到小逐个把 token 加入候选集 <strong>$S$</strong>。</p>
+<div class="mathjax-display">
+$$
+\Delta Conf = \frac{Conf_k(X) - Conf_{k-1}(X)}{\log|V|}
+$$
+</div>
+<blockquote>
+<p><strong>注意这里的隐含操作</strong> ：当候选集里有 <strong>$k$</strong> 个词时，我们需要对这 <strong>$k$</strong> 个词的概率进行 <strong>重新归一化</strong> （让它们的和等于 1），然后再计算这个局部集合的 <strong>$Conf_k$</strong>。</p>
+</blockquote>
+<ul>
+<li><strong>它在衡量什么？</strong><ul>
+<li>它是“边际收益”。当我们把第 <strong>$k$</strong> 个词放入候选筐里时，这个动作是让整体意图更清晰了，还是让分布变得更混乱（注水）了？</li>
+</ul>
+</li>
+<li><strong>决策逻辑</strong> ：</li>
+</ul>
+<ol>
+<li><strong>初始状态</strong> ：候选集只有概率最高的词 <strong>$x_1$</strong>，此时置信度很高。</li>
+<li><strong>添加词语</strong> ：如果我们继续添加 <strong>$x_2, x_3$</strong>，如果这些词的概率也比较可观，它们和 <strong>$x_1$</strong> 共同构成了一个有意义的“候选区间”，此时置信度可能还会上升或保持高位。</li>
+<li><strong>停止信号</strong> ：当我们遇到一个概率很低的词（长尾词）时，把它强行塞进候选集会导致重新归一化后的分布迅速变“平”，此时 <strong>$Conf_k$</strong> 会显著下降，导致 <strong>$\Delta Conf$</strong> 变成负值或极小值。</li>
+</ol>
+<h3 id="举例说明"><a href="#举例说明" class="headerlink" title="举例说明"></a>举例说明</h3><p>我们假设词表大小 $|V| = 4$（为了计算方便），因此 $\ln|V| = \ln(4) \approx 1.386$。</p>
+<p>模型预测的原始概率分布为：</p>
+<ul>
+<li><strong>$w_1$</strong>: 0.80 (最想说的词)</li>
+<li><strong>$w_2$</strong>: 0.15 (备选词)</li>
+<li><strong>$w_3$</strong>: 0.04 (噪声)</li>
+<li><strong>$w_4$</strong>: 0.01 (无意义)</li>
+</ul>
+<hr>
+<p>第一步：计算 <strong>$k=1$</strong> 时的状态</p>
+<p>此时候选集 <strong>$S_1 = {w_1}$</strong>。</p>
+<ol>
+<li>局部归一化：<br>由于只有一个词，它的概率变成 $P’(w_1) = 0.80 / 0.80 = 1.0$。</li>
+<li>计算熵 $H_1$：<br>$H_1 = -(1.0 \times \ln 1.0) = 0$</li>
+<li>计算置信度 $Conf_1$：<br>$Conf_1 = 1 - \frac{H_1}{\ln|V|} = 1 - 0/1.386 = \mathbf{1.0}$<br>（即：只选一个词时，模型处于“绝对自信”状态）</li>
+</ol>
+<hr>
+<p>第二步：计算 <strong>$k=2$</strong> 时的状态</p>
+<p>我们尝试把 <strong>$w_2$</strong> 加入候选集，此时 <strong>$S_2 = {w_1, w_2}$</strong>。</p>
+<ol>
+<li>局部归一化（让这俩词概率和为 1）：<br>总和 $Sum = 0.80 + 0.15 = 0.95$<br>$P’(w_1) = 0.80 / 0.95 \approx 0.842$<br>$P’(w_2) = 0.15 / 0.95 \approx 0.158$</li>
+<li>计算局部熵 $H_2$：<br>$H_2 = -(0.842 \times \ln 0.842 + 0.158 \times \ln 0.158)$<br>$H_2 \approx -(-0.145 - 0.292) = \mathbf{0.437}$</li>
+<li>计算局部置信度 $Conf_2$：<br>$Conf_2 = 1 - 0.437 / 1.386 \approx \mathbf{0.685}$</li>
+<li>计算增量置信度 $\Delta Conf$：<br>$\Delta Conf = (Conf_2 - Conf_1) / \ln|V|$<br>$\Delta Conf = (0.685 - 1.0) / 1.386 \approx \mathbf{-0.227}$</li>
+</ol>
+<hr>
+<p>第三步：计算 <strong>$k=3$</strong> 时的状态（加入噪声词）</p>
+<p>此时 <strong>$S_3 = {w_1, w_2, w_3}$</strong>。</p>
+<ol>
+<li>局部归一化：<br>总和 $Sum = 0.80 + 0.15 + 0.04 = 0.99$<br>$P’(w_1) \approx 0.808, \quad P’(w_2) \approx 0.152, \quad P’(w_3) \approx 0.040$</li>
+<li>计算局部熵 $H_3$：<br>$H_3 = -(0.808\ln 0.808 + 0.152\ln 0.152 + 0.040\ln 0.040) \approx \mathbf{0.584}$</li>
+<li>计算局部置信度 $Conf_3$：<br>$Conf_3 = 1 - 0.584 / 1.386 \approx \mathbf{0.579}$</li>
+<li>计算增量置信度 $\Delta Conf$：<br>$\Delta Conf = (Conf_3 - Conf_2) / \ln|V|$<br>$\Delta Conf = (0.579 - 0.685) / 1.386 \approx \mathbf{-0.076}$</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th><strong>候选集大小 k</strong></th>
+<th><strong>包含词</strong></th>
+<th><strong>局部熵 Hk</strong></th>
+<th><strong>局部置信度 Confk</strong></th>
+<th><strong>ΔConf (边际代价)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1</strong></td>
+<td><strong>${w_1}$</strong></td>
+<td>0</td>
+<td>1.0</td>
+<td>N&#x2F;A</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>${w_1, w_2}$</strong></td>
+<td>0.437</td>
+<td>0.685</td>
+<td><strong>-0.227</strong></td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>${w_1, w_2, w_3}$</strong></td>
+<td>0.584</td>
+<td>0.579</td>
+<td><strong>-0.076</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>斜率变化</strong> ：当从 <strong>$k=1$</strong> 到 <strong>$k=2$</strong> 时，由于 <strong>$w_2$</strong> 有 15% 的概率，它是一个很强的竞争者，加入它会导致置信度“剧烈跳水”（<strong>$-0.227$</strong>）。</li>
+<li><strong>信息饱和</strong> ：当加入 <strong>$w_3$</strong> 时，由于它概率只有 4%，虽然它也会让置信度下降，但下降的幅度（<strong>$-0.076$</strong>）远没有加入 <strong>$w_2$</strong> 时那么夸张。</li>
+<li><strong>决策边界</strong> ：算法会设定一个阈值 <strong>$\eta$</strong>。<ul>
+<li>如果你希望模型 <strong>严谨</strong> （如 Text-to-SQL），你会设定一个较小的 <strong>$\eta$</strong>，一旦 <strong>$\Delta Conf$</strong> 的跌幅超过阈值，就停止添加。</li>
+<li>如果你希望模型 <strong>发散</strong> ，你会允许更深的跌幅。</li>
+</ul>
+</li>
+</ul>
+<p>与固定大小的Top-k或固定概率和的Top-p相比，自适应解码根据实际情况动态调整候选集大小：</p>
+<ul>
+<li>对于高熵（低确定性）分布，候选集会较大，增加文本多样性</li>
+<li>对于低熵（高确定性）分布，候选集会较小，保持文本连贯性</li>
+</ul>
+<p>这种动态适应能力使得生成的文本既有多样性又保持连贯性，更接近人类写作风格。</p>
+<p>实验中，$\eta$&#x3D;0.0005到0.001之间能平衡多样性和连贯性</p>
+<h1 id="DQO（Diversity-Quality-Optimization，多样性质量优化）"><a href="#DQO（Diversity-Quality-Optimization，多样性质量优化）" class="headerlink" title="DQO（Diversity Quality Optimization，多样性质量优化）"></a>DQO（Diversity Quality Optimization，多样性质量优化）</h1><p><a class="link"   target="_blank" rel="noopener" href="https://openreview.net/pdf?id=v74LJpeUYX" >openreview.net&#x2F;pdf?id&#x3D;v74LJpeUYX<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<p>核心思路是利用数学中的 <strong>行列式点过程（DPP）</strong>，将“多样性”转化为几何上的“体积”来衡量 。</p>
+<p>在大模型后训练阶段，常用的强化学习（如 PPO 或 GRPO）会引导模型去追逐最高奖励的那个“标准答案” 。结果就是模型虽然变聪明了，但说话越来越像机器人，失去了创造力和多样性 。</p>
+<h3 id="如何量化“多样性”？"><a href="#如何量化“多样性”？" class="headerlink" title="如何量化“多样性”？"></a>如何量化“多样性”？</h3><p>这是 DQO 的数学基础。它将一组回答的相似度矩阵化，然后计算其行列式。</p>
+<div class="mathjax-display">
+$$
+Div(y_{1:k}) = \det(L_\phi(y_{1:k})) \quad \text{}
+$$
+</div>
+<ul>
+<li><strong>$y_{1:k}$</strong> ：模型对同一个问题生成的 <strong>$k$</strong> 个不同的回答 。</li>
+<li><strong>$L_\phi$</strong> ：相似度矩阵（Gram 矩阵）。矩阵中的每个元素 <strong>$L_{ij}$</strong> 表示第 <strong>$i$</strong> 个回答和第 <strong>$j$</strong> 个回答之间的语义相似度。</li>
+<li><strong>$\det(\cdot)$</strong> <strong>：行列式。在几何上，这个行列式代表了这些回答的向量在语义空间中所围成的平行多面体的体积</strong>。</li>
+</ul>
+<blockquote>
+<p>💡 具体数据示例：</p>
+<p>假设模型收到的提示词是：“推荐一个旅游城市”。模型生成了 3 个回答：</p>
+<ol>
+<li><strong>$y_1$</strong>: “东京（繁华，美食多）”</li>
+<li><strong>$y_2$</strong>: “大阪（热情，文化浓）”</li>
+<li><strong>$y_3$</strong>: “巴黎（浪漫，艺术之都）”</li>
+</ol>
+<p>场景 A（缺乏多样性）： 如果 $y_1$ 和 $y_2$ 的语义向量非常接近（都在描述日本城市），那么它们在空间中几乎重合。这时，它们围成的“体积”（行列式值）就会非常小，甚至接近 0 。</p>
+<p>场景 B（高多样性）： 如果回答涵盖了亚洲、欧洲等完全不同的文化特征，向量在空间中指向不同方向，围成的“体积”就会很大。DQO 的目标就是让这个体积最大化</p>
+</blockquote>
+<h3 id="训练目标函数"><a href="#训练目标函数" class="headerlink" title="训练目标函数"></a>训练目标函数</h3><p>这是模型学习时的“指挥棒”。它要求模型同时优化质量、多样性和稳定性 。</p>
+<div class="mathjax-display">
+$$
+J_{Div}(\pi_{\theta}) = \mathbb{E}_{x, y_{1:k}} \left[ \sum_{i=1}^{k} r(x, y_i) + \alpha \log \det(L_\phi(y_{1:k})) - \beta KL(\pi_\theta || \pi_{ref}) \right] \quad \text{}
+$$
+</div>
+<ul>
+<li><strong>$\sum r(x, y_i)$</strong> <strong>：</strong> <strong>质量项</strong> 。希望这 <strong>$k$</strong> 个回答的奖励值（得分）尽可能高 。</li>
+<li><strong>$\alpha \log \det(\cdot)$</strong> <strong>：</strong> <strong>多样性项</strong> **。**$\alpha$ 是调节参数。这部分强制要求这组回答之间不能太像 。</li>
+<li><strong>$\beta KL(\cdot)$</strong> <strong>：</strong> <strong>稳定性项</strong> 。防止模型跑偏，不要离原始模型太远 。</li>
+</ul>
+<h3 id="Leave-one-out-loo-梯度估计"><a href="#Leave-one-out-loo-梯度估计" class="headerlink" title="Leave-one-out (loo) 梯度估计"></a>Leave-one-out (loo) 梯度估计</h3><p>**在实际训练中，直接计算行列式的梯度很不稳定（如果回答完全一样，行列式为 0，**$\log(0)$ 会爆炸）。作者引入了一个极其精妙的稳定化技巧：</p>
+<p>${y_1, . . . , y_k}$ by <strong>$y_{1:k}$</strong><br>$ {y_1, . . . , y_{i-1}, y_{i+1}, . . . , y_k}$ by <strong>$y_{-i}$</strong>.</p>
+<div class="mathjax-display">
+$$
+\nabla^{loo} J_{Div}(\pi_{\theta}) = \mathbb{E} \left[ \sum_{i=1}^{k} \nabla \log \pi_{\theta}(y_i|x) \left( r(x, y_i) + \alpha \log \frac{\det(L(y_{1:k}) + I_k)}{\det(L(y_{-i}) + I_{k-1})} \right) \right] \quad \text{}
+$$
+</div>
+<ul>
+<li><strong>$L+I$</strong> ：给矩阵加上单位阵。这相当于给多样性设了一个“底线”，避免数值崩溃 。</li>
+<li><strong>$\frac{\det(L_{全部})}{\det(L_{除去当前项})}$</strong> <strong>：这被称为“留一法”。它衡量的是：“如果把第 <strong>$i$</strong> 个回答加入这组回答，它能贡献多少额外的新信息（体积增量）？”</strong>。</li>
+</ul>
+<blockquote>
+<p>💡 数据逻辑：</p>
+<p>如果模型已经生成了“东京”和“京都”，现在要生成第三个。</p>
+<ul>
+<li>如果第三个又是“大阪”，它带来的新“体积”很小，这一项的分值就低。</li>
+<li>如果第三个是“巴黎”，它带来了巨大的新“体积”，分值就高，模型就会倾向于生成这种回答。</li>
+</ul>
+</blockquote>
+<h1 id="DDPrompt-差异化多样性提示策略"><a href="#DDPrompt-差异化多样性提示策略" class="headerlink" title="DDPrompt 差异化多样性提示策略"></a>DDPrompt 差异化多样性提示策略</h1><p><a class="link"   target="_blank" rel="noopener" href="https://aclanthology.org/2024.acl-short.17" >https://aclanthology.org/2024.acl-short.17<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<h2 id="核心思想"><a href="#核心思想" class="headerlink" title="核心思想"></a>核心思想</h2><p>传统的 Zero-Shot-CoT 往往使用统一的提示词（如 “Let’s think step by step”）来处理所有问题，但这种“一刀切”的方法忽略了不同类型题目（如算术、逻辑、常识）对引导语的敏感度差异 。<strong>DDPrompt</strong> 的核心在于：<strong>针对不同特性的问题，自动匹配最适合的提示语集合，并通过多路径推理提高准确率</strong>。</p>
+<h2 id="技术架构"><a href="#技术架构" class="headerlink" title="技术架构"></a>技术架构</h2><p>论文将该方法分为两个主要阶段：</p>
+<ul>
+<li><strong>阶段一：GOTSS (生成最优触发句集)</strong><ul>
+<li><strong>问题聚类</strong> ：利用 <strong>Sentence-BERT</strong> 将题目转化为语义向量，再通过 <strong>K-Means</strong> 算法将题目分为 <strong>$m$</strong> 个簇（Clusters） 。</li>
+<li><strong>策略筛选</strong> ：从预设的 14 个触发句中，针对每个簇测试并挑选出准确率最高的 <strong>$k$</strong> 个触发句（Top-k），形成该类题目的“最优集合” 。</li>
+</ul>
+</li>
+<li><strong>阶段二：推理 (Inference)</strong><ul>
+<li><strong>动态匹配</strong> <strong>：对于新输入的问题，计算其与各聚类中心的</strong> <strong>余弦相似度</strong> ，将其归入最相似的类别 。</li>
+<li><strong>并行推理</strong> ：调用该类别对应的 <strong>$k$</strong> 个最优触发句，让大模型生成 <strong>$k$</strong> 个不同的推理路径 。</li>
+<li><strong>多数投票</strong> ：通过 <strong>Majority Voting</strong> 从多个结果中选出最终答案，增强预测的鲁棒性 。</li>
+</ul>
+</li>
+</ul>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 提高大模型生成多样性的方法综述</li>
+        <li><strong>作者:</strong> kjore</li>
+        <li><strong>创建于
+                :</strong> 2026-01-14 00:00:00</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-07-08 21:58:37
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kjore.github.io/2026/01/14/多样性/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BB%BC%E8%BF%B0/">#综述</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2026/01/20/%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E4%B8%8E%E6%A2%AF%E5%BA%A6%E4%B8%8B%E9%99%8D/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">线性回归与梯度下降</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2025/12/29/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90%E4%B8%8E%E8%AE%BE%E8%AE%A1/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">算法分析与设计</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "top";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kjore/kjore.github.io",
+                    "data-repo-id": "R_kgDOQFKzDQ",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOQFKzDc4DOUdU",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">提高大模型生成多样性的方法综述</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#temperature%E5%92%8Ctop-p%E9%87%87%E6%A0%B7"><span class="nav-text">temperature和top-p采样</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8E%9F%E7%90%86"><span class="nav-text">原理</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%9F%E6%88%90%E5%88%86%E6%95%B0"><span class="nav-text">生成分数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BD%AC%E6%8D%A2%E6%A6%82%E7%8E%87"><span class="nav-text">转换概率</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8A%A0%E6%9D%83%E9%87%87%E6%A0%B7"><span class="nav-text">加权采样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#temperature-%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="nav-text">temperature 的作用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#topp-%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="nav-text">topp 的作用</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%80%9A%E8%BF%87%E8%87%AA%E9%80%82%E5%BA%94%E8%A7%A3%E7%A0%81%E6%94%B9%E8%BF%9B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90"><span class="nav-text">通过自适应解码改进开放式文本生成</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86"><span class="nav-text">工作原理</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#HEXO-MATH-INLINE-9-END%EF%BC%9A%E7%86%B5-Entropy-%E2%80%94%E2%80%94-%E8%A1%A1%E9%87%8F%E2%80%9C%E6%A8%A1%E5%9E%8B%E6%9C%89%E5%A4%9A%E6%87%B5%E2%80%9D"><span class="nav-text">$H(X)$：熵 (Entropy) —— 衡量“模型有多懵”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#HEXO-MATH-INLINE-12-END%EF%BC%9A%E7%BD%AE%E4%BF%A1%E5%BA%A6-%E2%80%94%E2%80%94-%E6%8A%8A%E2%80%9C%E7%A1%AE%E5%AE%9A%E6%80%A7%E2%80%9D%E6%A0%87%E5%87%86%E5%8C%96"><span class="nav-text">$Conf(X)$：置信度 —— 把“确定性”标准化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#HEXO-MATH-INLINE-18-END%EF%BC%9A%E5%A2%9E%E9%87%8F%E7%BD%AE%E4%BF%A1%E5%BA%A6-%E2%80%94%E2%80%94-%E5%AF%BB%E6%89%BE%E2%80%9C%E6%80%A7%E4%BB%B7%E6%AF%94%E2%80%9D%E7%9A%84%E6%8B%90%E7%82%B9"><span class="nav-text">$\Delta Conf$：增量置信度 —— 寻找“性价比”的拐点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BE%E4%BE%8B%E8%AF%B4%E6%98%8E"><span class="nav-text">举例说明</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#DQO%EF%BC%88Diversity-Quality-Optimization%EF%BC%8C%E5%A4%9A%E6%A0%B7%E6%80%A7%E8%B4%A8%E9%87%8F%E4%BC%98%E5%8C%96%EF%BC%89"><span class="nav-text">DQO（Diversity Quality Optimization，多样性质量优化）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E9%87%8F%E5%8C%96%E2%80%9C%E5%A4%9A%E6%A0%B7%E6%80%A7%E2%80%9D%EF%BC%9F"><span class="nav-text">如何量化“多样性”？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%AD%E7%BB%83%E7%9B%AE%E6%A0%87%E5%87%BD%E6%95%B0"><span class="nav-text">训练目标函数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Leave-one-out-loo-%E6%A2%AF%E5%BA%A6%E4%BC%B0%E8%AE%A1"><span class="nav-text">Leave-one-out (loo) 梯度估计</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#DDPrompt-%E5%B7%AE%E5%BC%82%E5%8C%96%E5%A4%9A%E6%A0%B7%E6%80%A7%E6%8F%90%E7%A4%BA%E7%AD%96%E7%95%A5"><span class="nav-text">DDPrompt 差异化多样性提示策略</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%80%9D%E6%83%B3"><span class="nav-text">核心思想</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84"><span class="nav-text">技术架构</span></a></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2025</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-terminal" style="color: #38BDF8"></i>&nbsp;&nbsp;<a href="/">kjore</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 50 篇文章
+                    </span>
+                    
+                        <span>
+                            共 178.6k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/mathjax-init.js" defer></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/theme-enhancements.js" defer></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script src="/js/build/libs/mermaid.min.js"></script>
+
+    
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>

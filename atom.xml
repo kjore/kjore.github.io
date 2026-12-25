@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>kjore</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://kjore.github.io/</id>
+  <link href="https://kjore.github.io/" rel="alternate"/>
+  <link href="https://kjore.github.io/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, kjore</rights>
+  <subtitle>什么都不懂</subtitle>
+  <title>kjore's blog</title>
+  <updated>2026-08-18T02:48:05.000Z</updated>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="安全" scheme="https://kjore.github.io/tags/%E5%AE%89%E5%85%A8/"/>
+    <id>https://kjore.github.io/2026/08/18/%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5/</id>
+    <link href="https://kjore.github.io/2026/08/18/%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5/"/>
+    <published>2026-08-17T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h2 id="提示注入的四种场景"><a href="#提示注入的四种场景" class="headerlink"]]>
+    </summary>
+    <title>提示注入与应对策略</title>
+    <updated>2026-08-18T02:48:05.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="ai4db" scheme="https://kjore.github.io/categories/ai4db/"/>
+    <category term="DBA" scheme="https://kjore.github.io/tags/DBA/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="论文解读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB/"/>
+    <category term="DB运维" scheme="https://kjore.github.io/tags/DB%E8%BF%90%E7%BB%B4/"/>
+    <id>https://kjore.github.io/2026/08/15/DBA-Bench%E8%AE%BA%E6%96%87%E9%80%9A%E4%BF%97%E8%A7%A3%E8%AF%BB/</id>
+    <link href="https://kjore.github.io/2026/08/15/DBA-Bench%E8%AE%BA%E6%96%87%E9%80%9A%E4%BF%97%E8%A7%A3%E8%AF%BB/"/>
+    <published>2026-08-15T09:07:54.000Z</published>
+    <summary>
+      <![CDATA[<style>
+#article-container{color:var(--font-color);line-height:1.9;font-size:17px}
+#article-container h2{font-size:1.3rem;margin:2.6rem 0]]>
+    </summary>
+    <title>凌晨三点，数据库挂了，你让 AI 去修 — DBA-Bench 通俗解读</title>
+    <updated>2026-08-15T09:43:14.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="tool" scheme="https://kjore.github.io/tags/tool/"/>
+    <category term="MCP" scheme="https://kjore.github.io/tags/MCP/"/>
+    <id>https://kjore.github.io/2026/08/12/%E5%B7%A5%E5%85%B7/</id>
+    <link href="https://kjore.github.io/2026/08/12/%E5%B7%A5%E5%85%B7/"/>
+    <published>2026-08-11T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>该笔记是对于开源项目 <a class="link"   href="https://github.com/bojieli/ai-agent-book" >ai-agent-book<i class="fa-solid fa-arrow-up-right]]>
+    </summary>
+    <title>工具</title>
+    <updated>2026-08-14T00:32:11.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="视频理解" scheme="https://kjore.github.io/tags/%E8%A7%86%E9%A2%91%E7%90%86%E8%A7%A3/"/>
+    <category term="H.264" scheme="https://kjore.github.io/tags/H-264/"/>
+    <id>https://kjore.github.io/2026/08/11/H264%E9%97%AD%E7%9C%BC%E6%8A%BD%E5%B8%A7%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
+    <link href="https://kjore.github.io/2026/08/11/H264%E9%97%AD%E7%9C%BC%E6%8A%BD%E5%B8%A7%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
+    <published>2026-08-10T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>在 PPT、网页操作、数据看板这类屏幕录制视频里，不一定要先把每一帧都解码成图像再判断页面变化，而是可以先观察 H.264]]>
+    </summary>
+    <title>H.264 与“闭眼抽帧”学习笔记</title>
+    <updated>2026-08-13T01:49:29.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="视频理解" scheme="https://kjore.github.io/tags/%E8%A7%86%E9%A2%91%E7%90%86%E8%A7%A3/"/>
+    <category term="ASR" scheme="https://kjore.github.io/tags/ASR/"/>
+    <id>https://kjore.github.io/2026/08/11/KDD_Cup_DataAgent_ASR%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
+    <link href="https://kjore.github.io/2026/08/11/KDD_Cup_DataAgent_ASR%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
+    <published>2026-08-10T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>这份笔记主要记录我对 DataAgent 赛题中视频 briefing 转写方案的理解。原始方案看起来并不复杂：先把视频里的旁白转成文字，再交给后面的 Agent 去理解任务、操作页面。但真正影响效果的地方不只是“选一个更强的 ASR]]>
+    </summary>
+    <title>ASR 方案学习笔记</title>
+    <updated>2026-08-13T01:50:12.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="LLM基础" scheme="https://kjore.github.io/tags/LLM%E5%9F%BA%E7%A1%80/"/>
+    <id>https://kjore.github.io/2026/08/10/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/</id>
+    <link href="https://kjore.github.io/2026/08/10/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/"/>
+    <published>2026-08-09T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p>参考：<a class="link"   href="https://bojieli.github.io/ai-agent-book/book/chapter2/" >《AI Agents in Depth》第 2 章：上下文工程<i]]>
+    </summary>
+    <title>上下文工程</title>
+    <updated>2026-08-13T03:26:27.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="RAG" scheme="https://kjore.github.io/categories/RAG/"/>
+    <category term="Milvus" scheme="https://kjore.github.io/tags/Milvus/"/>
+    <category term="向量数据库" scheme="https://kjore.github.io/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/"/>
+    <category term="RAG" scheme="https://kjore.github.io/tags/RAG/"/>
+    <category term="信息检索" scheme="https://kjore.github.io/tags/%E4%BF%A1%E6%81%AF%E6%A3%80%E7%B4%A2/"/>
+    <category term="面试" scheme="https://kjore.github.io/tags/%E9%9D%A2%E8%AF%95/"/>
+    <id>https://kjore.github.io/2026/08/09/milvus/</id>
+    <link href="https://kjore.github.io/2026/08/09/milvus/"/>
+    <published>2026-08-08T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="一句话回答"><a href="#一句话回答" class="headerlink" title="一句话回答"></a>一句话回答</h1><p><strong>Milvus]]>
+    </summary>
+    <title>Milvus 从零到面试：RAG 向量数据库原理、架构、索引与选型</title>
+    <updated>2026-08-09T09:32:51.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="RAG" scheme="https://kjore.github.io/categories/RAG/"/>
+    <category term="RAG" scheme="https://kjore.github.io/tags/RAG/"/>
+    <category term="信息检索" scheme="https://kjore.github.io/tags/%E4%BF%A1%E6%81%AF%E6%A3%80%E7%B4%A2/"/>
+    <category term="大模型" scheme="https://kjore.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/"/>
+    <id>https://kjore.github.io/2026/08/09/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/</id>
+    <link href="https://kjore.github.io/2026/08/09/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/"/>
+    <published>2026-08-08T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="一句话回答"><a href="#一句话回答" class="headerlink" title="一句话回答"></a>一句话回答</h1><p><strong>混合检索（Hybrid]]>
+    </summary>
+    <title>RAG 混合检索</title>
+    <updated>2026-08-09T08:21:43.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="工具实践" scheme="https://kjore.github.io/categories/%E5%B7%A5%E5%85%B7%E5%AE%9E%E8%B7%B5/"/>
+    <category term="Codex" scheme="https://kjore.github.io/tags/Codex/"/>
+    <category term="OpenCodex" scheme="https://kjore.github.io/tags/OpenCodex/"/>
+    <category term="DeepSeek" scheme="https://kjore.github.io/tags/DeepSeek/"/>
+    <id>https://kjore.github.io/2026/08/05/codex+deepseek/</id>
+    <link href="https://kjore.github.io/2026/08/05/codex+deepseek/"/>
+    <published>2026-08-04T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p>本文记录一次完整的 OpenCodex 实践过程，目标是让 Codex 同时使用 OpenAI 和 DeepSeek，并让 DeepSeek V4-Flash 作为 Codex 的默认子代理。</p>
+</blockquote>
+<hr>
+<h2]]>
+    </summary>
+    <title>在 Codex 中接入 GPT + DeepSeek，并配置 DeepSeek 子代理</title>
+    <updated>2026-08-13T01:48:25.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="memory" scheme="https://kjore.github.io/tags/memory/"/>
+    <id>https://kjore.github.io/2026/07/28/%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F/</id>
+    <link href="https://kjore.github.io/2026/07/28/%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F/"/>
+    <published>2026-07-27T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>该笔记是对于开源项目 <a class="link"   href="https://github.com/bojieli/ai-agent-book" >ai-agent-book<i class="fa-solid fa-arrow-up-right]]>
+    </summary>
+    <title>记忆系统</title>
+    <updated>2026-08-14T00:31:43.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="LLM" scheme="https://kjore.github.io/categories/LLM/"/>
+    <category term="cs336" scheme="https://kjore.github.io/tags/cs336/"/>
+    <category term="LLM基础" scheme="https://kjore.github.io/tags/LLM%E5%9F%BA%E7%A1%80/"/>
+    <id>https://kjore.github.io/2026/07/10/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8/</id>
+    <link href="https://kjore.github.io/2026/07/10/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8/"/>
+    <published>2026-07-09T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="开源模型调用"><a href="#开源模型调用" class="headerlink" title="开源模型调用"></a>开源模型调用</h1><p>使用 Hugging Face 的 <code>transformers</code>]]>
+    </summary>
+    <title>开源模型调用</title>
+    <updated>2026-07-10T15:02:49.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="LLM" scheme="https://kjore.github.io/categories/LLM/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="cs336" scheme="https://kjore.github.io/tags/cs336/"/>
+    <id>https://kjore.github.io/2026/07/10/%E6%96%87%E6%9C%AC%E7%BC%96%E7%A0%81%E4%B8%8Etokenizer/</id>
+    <link href="https://kjore.github.io/2026/07/10/%E6%96%87%E6%9C%AC%E7%BC%96%E7%A0%81%E4%B8%8Etokenizer/"/>
+    <published>2026-07-09T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="文本编码"><a href="#文本编码" class="headerlink" title="文本编码"></a>文本编码</h1><h2 id="ASCII编码"><a href="#ASCII编码" class="headerlink"]]>
+    </summary>
+    <title>文本编码与tokenizer</title>
+    <updated>2026-07-10T14:55:07.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="LLM" scheme="https://kjore.github.io/categories/LLM/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="LLM基础" scheme="https://kjore.github.io/tags/LLM%E5%9F%BA%E7%A1%80/"/>
+    <id>https://kjore.github.io/2026/07/09/%E6%A8%A1%E5%9E%8B%E9%87%87%E6%A0%B7%E5%8F%82%E6%95%B0/</id>
+    <link href="https://kjore.github.io/2026/07/09/%E6%A8%A1%E5%9E%8B%E9%87%87%E6%A0%B7%E5%8F%82%E6%95%B0/"/>
+    <published>2026-07-08T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="temperature和top-p采样"><a href="#temperature和top-p采样" class="headerlink"]]>
+    </summary>
+    <title>大模型采样参数</title>
+    <updated>2026-07-09T12:56:18.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="LLM" scheme="https://kjore.github.io/categories/LLM/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="LLM基础" scheme="https://kjore.github.io/tags/LLM%E5%9F%BA%E7%A1%80/"/>
+    <id>https://kjore.github.io/2026/07/09/%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E7%9A%84%E6%BC%94%E5%8C%96/</id>
+    <link href="https://kjore.github.io/2026/07/09/%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E7%9A%84%E6%BC%94%E5%8C%96/"/>
+    <published>2026-07-08T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>语言模型最核心的问题其实很简单：给定前面的词，预测下一个词。</p>
+<div class="mathjax-display">
+$$
+P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
+    </summary>
+    <title>语言模型的演化</title>
+    <updated>2026-07-09T12:48:53.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="LLM" scheme="https://kjore.github.io/categories/LLM/"/>
+    <category term="cs336" scheme="https://kjore.github.io/tags/cs336/"/>
+    <category term="LLM基础" scheme="https://kjore.github.io/tags/LLM%E5%9F%BA%E7%A1%80/"/>
+    <id>https://kjore.github.io/2026/07/08/transformer%E6%9E%B6%E6%9E%84/</id>
+    <link href="https://kjore.github.io/2026/07/08/transformer%E6%9E%B6%E6%9E%84/"/>
+    <published>2026-07-07T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>为什么现在主流大模型用的都是transformer架构？</p>
+<p>2017年提出的原始transformer架构</p>
+<p>他与我们接下来所要学习的现代大模型架构是有一定出入的。</p>
+<p>首先，原始transformer使用编码器-解码器架构，而现代大语言模]]>
+    </summary>
+    <title>Transformer架构详解</title>
+    <updated>2026-07-08T14:06:37.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <id>https://kjore.github.io/2026/03/22/ThemeKG/</id>
+    <link href="https://kjore.github.io/2026/03/22/ThemeKG/"/>
+    <published>2026-03-21T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>直接将原始语料输入给LLM进行知识图谱构建的话，还是会因为幻觉产生不准确的实体，以及模糊或者错误关系。《<a class="link"   href="https://arxiv.org/abs/2305.13168" >LLMs for Knowledge Graph]]>
+    </summary>
+    <title>ThemeKG在构建数据库参数信息这个特定主题的知识图谱上的启发</title>
+    <updated>2026-07-08T13:35:08.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="知识图谱" scheme="https://kjore.github.io/categories/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1/"/>
+    <category term="笔记" scheme="https://kjore.github.io/tags/%E7%AC%94%E8%AE%B0/"/>
+    <category term="Neo4j" scheme="https://kjore.github.io/tags/Neo4j/"/>
+    <category term="Cypher" scheme="https://kjore.github.io/tags/Cypher/"/>
+    <id>https://kjore.github.io/2026/03/20/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E5%85%A5%E9%97%A8/</id>
+    <link href="https://kjore.github.io/2026/03/20/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E5%85%A5%E9%97%A8/"/>
+    <published>2026-03-20T07:28:02.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="Neo4j"><a href="#Neo4j" class="headerlink" title="Neo4j"></a>Neo4j</h1><h2 id="1-什么是Neo4j"><a href="#1-什么是Neo4j" class="headerlink"]]>
+    </summary>
+    <title>知识图谱入门</title>
+    <updated>2026-03-30T12:19:02.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <category term="参数调优" scheme="https://kjore.github.io/tags/%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98/"/>
+    <id>https://kjore.github.io/2026/03/14/dbot/</id>
+    <link href="https://kjore.github.io/2026/03/14/dbot/"/>
+    <published>2026-03-13T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<h1 id="背景"><a href="#背景" class="headerlink"]]>
+    </summary>
+    <title>D-Bot：基于LLM的数据库诊断系统</title>
+    <updated>2026-03-18T06:30:09.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <category term="综述" scheme="https://kjore.github.io/tags/%E7%BB%BC%E8%BF%B0/"/>
+    <id>https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/</id>
+    <link href="https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/"/>
+    <published>2026-03-12T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>《Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning》</p>
+<p>探索 SQL 和 NoSQL]]>
+    </summary>
+    <title>自动模式设计综述</title>
+    <updated>2026-03-14T06:11:12.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <category term="查询优化" scheme="https://kjore.github.io/tags/%E6%9F%A5%E8%AF%A2%E4%BC%98%E5%8C%96/"/>
+    <id>https://kjore.github.io/2026/03/11/GPTune/</id>
+    <link href="https://kjore.github.io/2026/03/11/GPTune/"/>
+    <published>2026-03-10T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>当前的调优系统通常利用贝叶斯优化（BO）或强化学习（RL）通过试错来探索空间 。然而，这些方法依然会产生高昂的调优成本，通常需要数百到数千次耗时的迭代才能找到理想配置 。</p>
+<p>难点]]>
+    </summary>
+    <title>参数调优《GPTune》</title>
+    <updated>2026-03-12T14:25:08.000Z</updated>
+  </entry>
+</feed>

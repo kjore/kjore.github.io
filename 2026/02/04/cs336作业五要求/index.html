@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kjore">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kjore.github.io/2026/02/04/cs336作业五要求/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:type" content="article">
+<meta property="og:title" content="cs336作业五文档">
+<meta property="og:url" content="https://kjore.github.io/2026/02/04/cs336%E4%BD%9C%E4%B8%9A%E4%BA%94%E8%A6%81%E6%B1%82/index.html">
+<meta property="og:site_name" content="kjore&#39;s blog">
+<meta property="og:description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kjore.github.io/img/head.png">
+<meta property="article:published_time" content="2026-02-04T09:22:03.000Z">
+<meta property="article:modified_time" content="2026-03-20T07:30:53.000Z">
+<meta property="article:author" content="kjore">
+<meta property="article:tag" content="cs336">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kjore.github.io/img/head.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/head.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/head.png">
+    <meta name="theme-color" content="#38BDF8">
+    <link rel="shortcut icon" href="/img/head.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            cs336作业五文档 | kjore&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>(function(){var k='REDEFINE-THEME-STATUS';if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify({isDark:true}));document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';if(document.body){document.body.classList.add('dark-mode');document.body.classList.remove('light-mode');}}})();</script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kjore.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.75,"image_border_radius":"12px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":true,"family":"JetBrains Mono","url":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-dark.webp","skip_dirs":[]}},"colors":{"primary":"#38BDF8","secondary":null,"default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":true,"family":"Noto Sans SC","url":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1040px","sidebar_width":"220px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/head.png","description":"kjore 的技术博客 — AI/LLM、数据库与计算机系统学习笔记"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"kjore's blog","subtitle":{"text":["路虽远，行则将至","事虽难，不做不成","AI · Database · Systems"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":90,"backing_speed":60,"starting_delay":400,"backing_delay":1800,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#f1f5f9"},"text_style":{"title_size":"3rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/kjore"},{"icon":"fa-brands fa-zhihu","url":"https://www.zhihu.com/people/19-30-31-12"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#0b0e14","right":"#0b0e14","transparency":75},"width":{"home":"1200px","pages":"1040px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"专注 AI / LLM、数据库与计算机系统学习笔记","show_on_mobile":true,"links":{"归档":{"path":"/archives","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories","icon":"fa-regular fa-folder"},"标签":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":4}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-terminal\" style=\"color: #38BDF8\"></i>","start":"2025/10/21 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2025/10/21 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="kjore's blog" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/head.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                kjore&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                        >
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/link"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/link"
+                        >
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">cs336作业五文档</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/head.png">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kjore</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-02-04 17:22:03</span>
+        <span class="mobile">2026-02-04 17:22:03</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-03-20 15:30:53</span>
+            <span class="mobile">2026-03-20 15:30:53</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/LLM/">LLM</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/cs336/">cs336</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>5.6k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>21 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<p>这是一份名为 <strong>CS336 作业 5 (Alignment)：对齐与推理强化学习 (RL)</strong> 的课程作业文档翻译。</p>
+<p>以下是文档内容的详细中文翻译，保持了原文档的结构、代码块占位和专业术语。</p>
+<hr>
+<p><strong>[页 1]</strong></p>
+<h1 id="CS336-作业-5-Alignment-：对齐与推理-RL"><a href="#CS336-作业-5-Alignment-：对齐与推理-RL" class="headerlink" title="CS336 作业 5 (Alignment)：对齐与推理 RL"></a>CS336 作业 5 (Alignment)：对齐与推理 RL</h1><p><strong>1. 作业概览</strong></p>
+<ul>
+<li>版本：1.0.0</li>
+<li>CS336 教研组</li>
+<li>2025 年春季</li>
+</ul>
+<p>在本作业中，通过训练语言模型解决数学问题，你将获得让模型进行<strong>推理 (Reasoning)</strong> 的实战经验。</p>
+<p><strong>你将实现的内容：</strong></p>
+<ol>
+<li><strong>Zero-shot prompting baseline（零样本提示基线）</strong> ：针对 Hendrycks et al. [2021] 的 MATH 竞赛数学数据集。</li>
+<li><strong>Supervised Finetuning (SFT，监督微调)</strong> ：基于来自更强推理模型（DeepSeek R1, DeepSeek-AI et al. 2025）的推理轨迹数据。</li>
+<li><strong>Expert Iteration (专家迭代)</strong> ：利用已验证的奖励来提升推理性能。</li>
+<li><strong>Group-Relative Policy Optimization (GRPO，组相对策略优化)</strong> ：利用已验证的奖励来提升推理性能。</li>
+</ol>
+<p>对于感兴趣的同学，我们在接下来的几天内还将发布一个完全可选的部分，内容是关于将语言模型与人类偏好进行对齐。</p>
+<p><strong>你将运行的内容：</strong></p>
+<ol>
+<li>测量 <strong>Qwen 2.5 Math 1.5B</strong> 的零样本提示性能（作为基线）。</li>
+<li>使用 R1 的推理轨迹在 Qwen 2.5 Math 1.5B 上运行 <strong>SFT</strong> 。</li>
+<li>在 Qwen 2.5 Math 1.5B 上运行带验证奖励的 <strong>Expert Iteration</strong> 。</li>
+<li>在 Qwen 2.5 Math 1.5B 上运行带验证奖励的 <strong>GRPO</strong> 。</li>
+</ol>
+<p><strong>代码概览：</strong></p>
+<p>所有作业代码及本文档均可在 GitHub 上找到：</p>
+<p><code>github.com/stanford-cs336/assignment5-alignment</code></p>
+<p>请 <code>git clone</code> 该仓库。如果有更新，我们会通知你，你可以通过 <code>git pull</code> 获取最新版本。</p>
+<ol>
+<li><code>cs336_alignment/*</code>：这是你编写作业 5 代码的地方。注意这里除了少量起始代码外没有其他代码，你需要从头开始编写。</li>
+</ol>
+<p><strong>[页 2]</strong></p>
+<ol start="2">
+<li><code>cs336_alignment/prompts/*</code>：为了方便起见，我们提供了包含提示词（prompts）的文本文件，以最大限度减少从 PDF 复制粘贴提示词可能导致的错误。</li>
+<li><code>tests/*.py</code>：包含你必须通过的所有测试。<ul>
+<li><strong>注意</strong> ：你只需要通过 <code>tests/test_sft.py</code> 和 <code>tests/test_grpo.py</code> 中的测试——其余测试用于作业的非强制部分。</li>
+<li>这些测试会调用在 <code>tests/adapters.py</code> 中定义的钩子（hooks）。你需要实现这些适配器以将你的代码连接到测试。</li>
+<li>编写更多测试或修改测试代码有助于调试，但你的实现必须通过原始提供的测试套件。</li>
+</ul>
+</li>
+<li><code>README.md</code>：包含设置环境的基本说明。</li>
+</ol>
+<p><strong>你可以使用的工具：</strong></p>
+<p>我们希望你从头构建大部分 RL 相关组件。</p>
+<ul>
+<li>你可以使用像 <strong>vLLM</strong> 这样的工具从语言模型生成文本（见 §3.1）。</li>
+<li>此外，你可以使用 <strong>HuggingFace Transformers</strong> 加载 Qwen 2.5 Math 1.5B 模型和分词器并运行前向传播（§4.1），但<strong>不能</strong>使用任何训练实用程序（例如 <code>Trainer</code> 类）。</li>
+</ul>
+<p><strong>提交方式：</strong></p>
+<p>你需要向 Gradescope 提交以下文件：</p>
+<ul>
+<li><code>writeup.pdf</code>：回答所有书面问题。请对你的回复进行排版。</li>
+<li><code>code.zip</code>：包含你编写的所有代码。</li>
+</ul>
+<hr>
+<h1 id="2-语言模型推理-Reasoning-with-Language-Models"><a href="#2-语言模型推理-Reasoning-with-Language-Models" class="headerlink" title="2. 语言模型推理 (Reasoning with Language Models)"></a>2. 语言模型推理 (Reasoning with Language Models)</h1><h2 id="2-1-动机"><a href="#2-1-动机" class="headerlink" title="2.1 动机"></a>2.1 动机</h2><p>语言模型的一个显著用例是构建能够处理广泛自然语言处理任务的通用系统。在本作业中，我们将聚焦于语言模型的一个发展中的用例： <strong>数学推理 (Mathematical Reasoning)</strong> 。这将作为我们的测试平台，用于建立评估、执行监督微调 (SFT)，并尝试使用强化学习 (RL) 教导 LM 进行推理。</p>
+<p>与之前的作业相比，这里有两点不同：</p>
+<ol>
+<li><strong>不使用之前的代码库和模型</strong> ：我们理想情况下想使用之前作业训练的基础模型，但微调那些模型不会得到满意的结果——它们太弱了，无法展示非平凡的数学推理能力。因此，我们将切换到一个我们可以访问的现代高性能语言模型 ( <strong>Qwen 2.5 Math 1.5B Base</strong> )，并在该模型之上完成大部分工作。</li>
+<li><strong>引入新的基准测试</strong> ：到目前为止，我们一直认为交叉熵 (Cross-entropy) 是许多下游任务的良好替代指标。然而，本作业的重点是弥合基础模型与下游任务之间的差距，因此我们必须使用独立于交叉熵的评估。我们将使用 Hendrycks et al. [2021] 的 <strong>MATH 12K</strong> 数据集，其中包含具有挑战性的高中竞赛数学问题。我们将通过将模型输出与参考答案进行比较来评估模型。</li>
+</ol>
+<h2 id="2-2-思维链推理与推理-RL-Chain-of-Thought-Reasoning-and-Reasoning-RL"><a href="#2-2-思维链推理与推理-RL-Chain-of-Thought-Reasoning-and-Reasoning-RL" class="headerlink" title="2.2 思维链推理与推理 RL (Chain-of-Thought Reasoning and Reasoning RL)"></a>2.2 思维链推理与推理 RL (Chain-of-Thought Reasoning and Reasoning RL)</h2><p>语言模型最近一个令人兴奋的趋势是使用<strong>思维链 (Chain-of-Thought, CoT)</strong> 推理来提高各种任务的性能。思维链是指逐步推理问题的过程，在得出最终答案之前生成中间推理步骤。</p>
+<p><strong>[页 3]</strong></p>
+<ul>
+<li><strong>LLM 的思维链推理</strong> ：早期的 CoT 方法微调语言模型以解决简单的数学任务（如算术），通过使用“草稿纸 (scratchpad)”将问题分解为中间步骤 [Nye et al., 2021]。其他工作提示强模型在回答前“一步一步思考 (think step by step)”，发现这显著提高了小学数学等任务的性能 [Wei et al., 2023]。</li>
+<li><strong>通过专家迭代 (Expert Iteration) 学习推理</strong> ：Self-Taught Reasoner (STaR) [Zelikman et al., 2022] 将推理框架化为一个自举循环：预训练模型首先采样多样化的思维链 (CoTs)，只保留那些导致正确答案的链，然后在这些“专家”轨迹上进行微调。迭代此循环可以提高 LM 的推理能力和解答率。STaR 证明了这种使用基于字符串匹配的自动验证的专家迭代 [Anthony et al., 2017] 可以在没有人类编写的推理轨迹的情况下自举推理技能。</li>
+<li><strong>基于验证奖励的推理 RL、o1 和 R1</strong> ：最近的工作探索了使用更强大的强化学习算法配合验证奖励来提高推理性能。OpenAI 的 <strong>o1</strong> (及后续的 o3&#x2F;o4)、DeepSeek 的 <strong>R1</strong> 和 Moonshot 的 <strong>kimi k1.5</strong> 使用策略梯度方法在可以通过字符串匹配或单元测试验证正确性的数学和代码任务上进行训练，展示了竞赛数学和编码性能的显著提升。后续工作如 <strong>Open-R1</strong> 、<strong>SimpleRL-Zoo</strong> 和 <strong>TinyZero</strong> 证实，即使在 1.5B 参数这样小的模型上，纯粹的基于验证奖励的 RL 也能提高推理性能。</li>
+</ul>
+<p><strong>我们的设置：模型和数据集</strong></p>
+<p>在接下来的部分中，我们将考虑逐步复杂的方法来训练基础语言模型进行逐步推理以解决数学问题。</p>
+<ul>
+<li><strong>模型</strong> ：我们将使用 <strong>Qwen 2.5 Math 1.5B Base</strong> 模型，这是在高质量合成数学预训练数据上从 Qwen 2.5 1.5B 持续预训练而来的 [Yang et al., 2024]。</li>
+<li><strong>数据集</strong> ：MATH 数据集可在 Together 集群的 <code>/data/a5-alignment/MATH</code> 路径下获得。</li>
+</ul>
+<blockquote>
+<p><strong>开源审核者的提示：替代数据集</strong></p>
+<p>遗憾的是，由于版权声明，MATH 数据集不再公开可用。如果你在家里跟随本作业，可以使用以下开源数学推理数据集之一：</p>
+<ul>
+<li><strong>Countdown</strong> [Pan et al., 2025]：基于英国电视节目 Countdown 的简单合成任务，是小规模推理 RL 的流行测试平台。</li>
+<li><strong>GSM8K</strong> [Cobbe et al., 2021a]：小学数学问题，比 MATH 简单，但适合调试正确性和熟悉推理 RL 流程。</li>
+<li><strong>Tulu 3 SFT Math</strong> ：使用 GPT-4o 和 Claude 3.5 Sonnet 生成的合成数学问题。由于是合成的，部分答案可能不完全正确。</li>
+<li>其他链接的数学 SFT 数据集。<br>为了获得简短的真实标签（如 <strong>$1/2$</strong>），你可以使用如 Math-Verify 之类的数学答案解析器处理 ground-truth 列。</li>
+</ul>
+</blockquote>
+<hr>
+<h1 id="3-测量-Zero-Shot-MATH-性能"><a href="#3-测量-Zero-Shot-MATH-性能" class="headerlink" title="3. 测量 Zero-Shot MATH 性能"></a>3. 测量 Zero-Shot MATH 性能</h1><p>我们首先测量基础语言模型在 MATH 的 5K 示例测试集上的性能。建立这个基线对于理解后续每种方法如何影响模型行为非常有用。</p>
+<p><strong>[页 4]</strong></p>
+<p>除非另有说明，对于 MATH 上的实验，我们将使用来自 <strong>DeepSeek R1-Zero</strong> 模型 [DeepSeek-AI et al., 2025] 的以下提示词。我们将此称为 <code>r1_zero</code> 提示词：</p>
+<blockquote>
+<p>A conversation between User and Assistant. The User asks a question, and the Assistant solves it. The Assistant first thinks about the reasoning process in the mind and then provides the User with the answer. The reasoning process is enclosed within <code>&lt;think&gt;</code> <code>&lt;/think&gt;</code> and answer is enclosed within <code>&lt;answer&gt;</code> <code>&lt;/answer&gt;</code> tags, respectively, i.e., <code>&lt;think&gt;</code> reasoning process here <code>&lt;/think&gt;</code> <code>&lt;answer&gt;</code> answer here <code>&lt;/answer&gt;</code>.</p>
+<p>User:</p>
+<p>Assistant: <code>&lt;think&gt;</code></p>
+</blockquote>
+<p>该 <code>r1_zero</code> 提示词位于文本文件 <code>cs336_alignment/prompts/r1_zero.prompt</code> 中。</p>
+<p>在提示词中，<code>question</code> 指的是我们插入的问题。预期模型扮演助手的角色，并开始生成思考过程（因为我们已经包含了左侧的 <code>&lt;think&gt;</code> 标签），用 <code>&lt;/think&gt;</code> 结束思考过程，然后在 <code>answer</code> 标签内生成最终的符号答案，如 <code>&lt;answer&gt; 4x + 10 &lt;/answer&gt;</code>。让模型生成 <code>&lt;answer&gt;</code> 标签的目的是便于我们解析模型的输出并将其与真实答案进行比较，并且我们可以在看到右侧答案标签 <code>&lt;/answer&gt;</code> 时停止生成。</p>
+<blockquote>
+<p><strong>关于提示词选择的说明</strong></p>
+<p>事实证明，<code>r1_zero</code> 提示词并不是 RL 后最大化下游性能的最佳选择，因为提示词与 Qwen 2.5 Math 1.5B 模型的预训练方式不匹配。Liu et al. [2025] 发现，仅用问题提示模型（不做其他任何提示）一开始就有很高的准确率，例如在 100 步 RL 后就能匹配 <code>r1_zero</code> 提示词的效果。这表明该模型已经在类似的问题-答案对上进行了预训练。尽管如此，我们在本作业中选择 <code>r1_zero</code> 提示词，因为使用它进行 RL 可以在短时间内显示出明显的准确率提升，使我们能够快速完成 RL 机制的演练并进行正确性检查。作为现实检查，你稍后会在作业中直接与 <code>question_only</code> 提示词进行比较。</p>
+</blockquote>
+<h2 id="3-1-使用-vLLM-进行离线语言模型推理"><a href="#3-1-使用-vLLM-进行离线语言模型推理" class="headerlink" title="3.1 使用 vLLM 进行离线语言模型推理"></a>3.1 使用 vLLM 进行离线语言模型推理</h2><p>为了评估语言模型，我们需要为各种提示生成续写（响应）。为了高效实现 RL，我们需要高性能的推理技术。因此，本作业推荐使用 <strong>vLLM</strong> 进行离线批量推理。vLLM 是一个高吞吐量且内存高效的推理引擎（支持 CUDA 内核优化、PagedAttention 等）。</p>
+<p>使用 vLLM 生成的示例代码：</p>
+<p><strong>Python</strong></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">from vllm import LLM, SamplingParams</span><br><span class="line"># 采样提示词</span><br><span class="line">prompts = [</span><br><span class="line">    &quot;Hello, my name is&quot;,</span><br><span class="line">    &quot;The president of the United States is&quot;,</span><br><span class="line">    # ...</span><br><span class="line">]</span><br><span class="line"># 创建采样参数，遇到换行符停止</span><br><span class="line">sampling_params = SamplingParams(temperature=1.0, top_p=1.0, max_tokens=1024, stop=[&quot;\n&quot;])</span><br><span class="line"># 创建 LLM</span><br><span class="line">llm = LLM(model=&quot;path/to/model&quot;)</span><br><span class="line"># 生成文本</span><br><span class="line">outputs = llm.generate(prompts, sampling_params)</span><br><span class="line"># 打印输出</span><br><span class="line">for output in outputs:</span><br><span class="line">    # ...</span><br></pre></td></tr></table></figure></div>
+
+<p><strong>[页 5]</strong></p>
+<p>在 Together 集群上，我们已预下载了以下模型，请直接使用路径：</p>
+<ul>
+<li><strong>Qwen 2.5 Math 1.5B Base</strong> (推理实验): <code>/data/a5-alignment/models/Qwen2.5-Math-1.5B</code></li>
+<li>Llama 3.1 8B Base (可选): <code>/data/a5-alignment/models/Llama-3.1</code></li>
+<li>Llama 3.3 70B Instruct (可选): <code>/data/a5-alignment/models/Llama-3.3-70B-Instruct</code></li>
+</ul>
+<h2 id="3-2-Zero-shot-MATH-基线"><a href="#3-2-Zero-shot-MATH-基线" class="headerlink" title="3.2 Zero-shot MATH 基线"></a>3.2 Zero-shot MATH 基线</h2><p><strong>提示设置</strong> ：加载 MATH 验证集示例，使用 <code>r1_zero</code> 提示词提示模型回答。</p>
+<p><strong>评估指标</strong> ：数学问题的评估很棘手，因为模型可能输出 <code>&lt;answer&gt; 1/2 &lt;/answer&gt;</code> 而真实答案是 <code>0.5</code>。我们需要一个答案解析函数。</p>
+<p>我们将使用最近推理 RL 工作中使用的快速且准确的答案解析器 [Liu et al., 2025]。该奖励函数实现在 <code>cs336_alignment.drgrpo_grader.r1_zero_reward_fn</code>，除非另有说明，你应该使用它来评估 MATH 上的性能。</p>
+<p><strong>生成超参数</strong> ：temperature 1.0, top-p 1.0, max generation length 1024。指示 vLLM 在模型输出 <code>&lt;/answer&gt;</code> 时停止：</p>
+<p><strong>Python</strong></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sampling_params.stop = [&quot;&lt;/answer&gt;&quot;]</span><br><span class="line">sampling_params.include_stop_str_in_output = True</span><br></pre></td></tr></table></figure></div>
+
+<p><strong>[页 6]</strong></p>
+<h3 id="问题-math-baseline-4-分"><a href="#问题-math-baseline-4-分" class="headerlink" title="问题 (math_baseline): 4 分"></a>问题 (math_baseline): 4 分</h3><p><strong>(a)</strong> 编写一个脚本来评估 Qwen 2.5 Math 1.5B 在 MATH 上的 zero-shot 性能。</p>
+<p>该脚本应：</p>
+<ol>
+<li>从 <code>/data/a5-alignment/MATH/validation.jsonl</code> 加载验证示例。</li>
+<li>使用 <code>r1_zero</code> 提示词将其格式化为字符串。</li>
+<li>为每个示例生成输出。</li>
+<li>计算评估指标。</li>
+<li>将示例、模型生成和相应的评分序列化到磁盘以供后续分析。</li>
+</ol>
+<p>建议实现一个 <code>evaluate_vllm</code> 方法（见文档中的函数签名）。</p>
+<p><strong>交付物</strong> ：评估基线 zero-shot MATH 性能的脚本。</p>
+<p><strong>(b)</strong> 在 Qwen 2.5 Math 1.5B 上运行评估脚本。</p>
+<p>统计落入以下类别的模型生成数量：</p>
+<ol>
+<li>正确（格式和答案奖励均为 1）。</li>
+<li>格式奖励为 1 但答案奖励为 0。</li>
+<li>格式奖励为 0 且答案奖励为 0。</li>
+</ol>
+<p>观察至少 10 个格式奖励为 0 的案例，你认为是基础模型输出的问题还是解析器的问题？为什么？对于至少 10 个格式正确但答案错误的案例呢？</p>
+<p><strong>交付物</strong> ：关于模型和奖励函数性能的评论，包括每种类别的示例。</p>
+<p><strong>©</strong> Qwen 2.5 Math 1.5B zero-shot 基线在 MATH 上的表现如何？</p>
+<p><strong>交付物</strong> ：1-2 句话说明评估指标。</p>
+<hr>
+<h1 id="4-MATH-的监督微调-Supervised-Finetuning"><a href="#4-MATH-的监督微调-Supervised-Finetuning" class="headerlink" title="4. MATH 的监督微调 (Supervised Finetuning)"></a>4. MATH 的监督微调 (Supervised Finetuning)</h1><p><strong>算法 1：监督微调 (SFT)</strong></p>
+<ul>
+<li>输入：初始策略模型 <strong>$\pi_{\theta_{init}}$</strong>；SFT 数据集 <strong>$\mathcal{D}$</strong></li>
+<li>循环步骤：采样批次 -&gt; 计算交叉熵损失 -&gt; 梯度更新</li>
+</ul>
+<p><strong>[页 7]</strong></p>
+<p>在本节中，我们将在 MATH 数据集上微调基础模型。由于目标是提高推理能力，我们将微调模型先生成思维链推理轨迹，然后再生成答案。我们提供了一个数据集，包含从 <strong>DeepSeek R1</strong> [DeepSeek-AI et al., 2025] 获取的推理轨迹，位于 <code>/data/a5-alignment/MATH/sft.jsonl</code>。</p>
+<blockquote>
+<p>注意：在实践中，SFT 通常作为 RL 微调的热启动。但由于我们的模型较小，叠加 SFT 和 RL 效果不明显，因此本作业将这两个阶段分开处理。</p>
+</blockquote>
+<h2 id="4-1-使用-Hugging-Face-模型"><a href="#4-1-使用-Hugging-Face-模型" class="headerlink" title="4.1 使用 Hugging Face 模型"></a>4.1 使用 Hugging Face 模型</h2><p><strong>加载模型和分词器</strong> ：</p>
+<p>使用 <code>AutoModelForCausalLM</code> 和 <code>AutoTokenizer</code>。建议使用 <code>bfloat16</code> 和 <code>flash_attention_2</code>。代码示例见文档。</p>
+<p><strong>前向传播</strong> ：</p>
+<p>运行前向传播获取 logits，然后计算 loss。</p>
+<p><strong>Python</strong></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">logits = model(input_ids).logits</span><br><span class="line">loss = F.cross_entropy(..., ...)</span><br></pre></td></tr></table></figure></div>
+
+<p><strong>[页 8]</strong></p>
+<p><strong>保存模型</strong> ：</p>
+<p>使用 <code>.save_pretrained()</code>。请保存到 <code>/data/yourusername</code> 目录下。</p>
+<p><strong>梯度累积 (Gradient Accumulation)</strong> ：</p>
+<p>由于显存限制，使用梯度累积来支持更大的有效批次大小。</p>
+<ul>
+<li>每 <strong>$k$</strong> 步才调用 <code>optimizer.step()</code> 和 <code>optimizer.zero_grad()</code>。</li>
+<li>在 <code>loss.backward()</code> 之前将 loss 除以 <code>gradient_accumulation_steps</code>。</li>
+</ul>
+<h2 id="4-2-SFT-辅助方法"><a href="#4-2-SFT-辅助方法" class="headerlink" title="4.2 SFT 辅助方法"></a>4.2 SFT 辅助方法</h2><p><strong>分词提示词和输出</strong></p>
+<p>我们需要将问题 <strong>$q$</strong> 和目标输出 <strong>$o$</strong> 分别分词并拼接。还需要构建一个 <code>response_mask</code>（响应掩码），对于响应部分的 token 为 True，其他为 False。</p>
+<p><strong>[页 9]</strong></p>
+<h3 id="问题-tokenize-prompt-and-output-提示词和输出分词-2-分"><a href="#问题-tokenize-prompt-and-output-提示词和输出分词-2-分" class="headerlink" title="问题 (tokenize_prompt_and_output): 提示词和输出分词 (2 分)"></a>问题 (tokenize_prompt_and_output): 提示词和输出分词 (2 分)</h3><p><strong>交付物</strong> ：实现 <code>tokenize_prompt_and_output</code> 方法。</p>
+<ul>
+<li>输入：<code>prompt_strs</code>, <code>output_strs</code>, <code>tokenizer</code>。</li>
+<li>返回：<code>input_ids</code>, <code>labels</code> (shifted input ids), <code>response_mask</code>。</li>
+<li><strong>测试</strong> ：实现 <code>adapters.run_tokenize_prompt_and_output</code> 并运行 <code>pytest -k test_tokenize_prompt_and_output</code>。</li>
+</ul>
+<p><strong>记录逐词熵 (Per-token entropies)</strong></p>
+<p>在 RL 中，跟踪熵以观察模型置信度变化很有用。熵定义为 <strong>$H(p) = -\sum p(x) \log p(x)$</strong>。</p>
+<p><strong>[页 10]</strong></p>
+<h3 id="问题-compute-entropy-逐词熵-1-分"><a href="#问题-compute-entropy-逐词熵-1-分" class="headerlink" title="问题 (compute_entropy): 逐词熵 (1 分)"></a>问题 (compute_entropy): 逐词熵 (1 分)</h3><p><strong>交付物</strong> ：实现 <code>compute_entropy</code> 方法。</p>
+<ul>
+<li>输入：<code>logits</code> (unnormalized)。</li>
+<li>返回：每个 next-token 预测的熵。</li>
+<li>提示：使用数值稳定的方法（如 <code>logsumexp</code>）。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_compute_entropy</code>。</li>
+</ul>
+<p><strong>从模型获取对数概率</strong></p>
+<p>对于 RL 和 SFT，我们需要获得 token 的对数概率：<strong>$\log p_\theta(y|x) = \log [\text{softmax}(f_\theta(x))]_y$</strong>。</p>
+<h3 id="问题-get-response-log-probs-响应对数概率-2-分"><a href="#问题-get-response-log-probs-响应对数概率-2-分" class="headerlink" title="问题 (get_response_log_probs): 响应对数概率 (2 分)"></a>问题 (get_response_log_probs): 响应对数概率 (2 分)</h3><p><strong>交付物</strong> ：实现 <code>get_response_log_probs</code> 方法。</p>
+<ul>
+<li>输入：<code>model</code>, <code>input_ids</code>, <code>labels</code>, <code>return_token_entropy</code>。</li>
+<li>返回：条件对数概率 <code>log_probs</code> 和可选的 <code>token_entropy</code>。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_get_response_log_probs</code>。</li>
+</ul>
+<p><strong>[页 11]</strong></p>
+<p><strong>SFT 微批次训练步</strong></p>
+<p>我们需要计算目标输出的负对数似然损失。首先实现一个带掩码的归一化函数。</p>
+<h3 id="问题-masked-normalize-带掩码归一化-1-分"><a href="#问题-masked-normalize-带掩码归一化-1-分" class="headerlink" title="问题 (masked_normalize): 带掩码归一化 (1 分)"></a>问题 (masked_normalize): 带掩码归一化 (1 分)</h3><p><strong>交付物</strong> ：实现 <code>masked_normalize</code> 方法。</p>
+<ul>
+<li>功能：在遵守掩码的情况下对 Tensor 元素求和并除以常数。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_masked_normalize</code>。</li>
+</ul>
+<p><strong>[页 12]</strong></p>
+<h3 id="问题-sft-microbatch-train-step-微批次训练步-3-分"><a href="#问题-sft-microbatch-train-step-微批次训练步-3-分" class="headerlink" title="问题 (sft_microbatch_train_step): 微批次训练步 (3 分)"></a>问题 (sft_microbatch_train_step): 微批次训练步 (3 分)</h3><p><strong>交付物</strong> ：实现 SFT 的单次微批次更新，包括交叉熵损失、带掩码求和及梯度缩放。</p>
+<ul>
+<li>输入：<code>policy_log_probs</code>, <code>response_mask</code>, <code>gradient_accumulation_steps</code> 等。</li>
+<li>返回：<code>loss</code> (scalar), <code>metadata</code> (dict)。</li>
+<li>提示：需在此函数中调用 <code>loss.backward()</code>。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_sft_microbatch_train_step</code>。</li>
+</ul>
+<p><strong>[页 13]</strong></p>
+<p><strong>记录生成结果 (Logging generations)</strong></p>
+<p>编写 <code>log_generations</code> 函数，记录输入提示、模型响应、真实答案、奖励信息、平均熵、响应长度等。</p>
+<h3 id="问题-log-generations-记录生成-1-分"><a href="#问题-log-generations-记录生成-1-分" class="headerlink" title="问题 (log_generations): 记录生成 (1 分)"></a>问题 (log_generations): 记录生成 (1 分)</h3><p><strong>交付物</strong> ：实现 <code>log_generations</code> 函数。</p>
+<h2 id="4-3-SFT-实验"><a href="#4-3-SFT-实验" class="headerlink" title="4.3 SFT 实验"></a>4.3 SFT 实验</h2><p>现在实现完整的 SFT 流程（算法 1）。</p>
+<ul>
+<li>数据集：<code>/data/a5-alignment/MATH/sft.jsonl</code>。</li>
+<li>设置：使用 2 个 GPU。一个用于 Policy 模型训练，另一个运行 vLLM 进行评估。</li>
+<li>代码提供了 <code>init_vllm</code> 和 <code>load_policy_into_vllm_instance</code> 的辅助函数。</li>
+</ul>
+<p><strong>[页 14]</strong></p>
+<ul>
+<li>建议使用 <code>wandb</code> 记录指标（区分 <code>train_step</code> 和 <code>eval_step</code>）。</li>
+<li>使用梯度裁剪（clip value 1.0）。</li>
+</ul>
+<h3 id="问题-sft-experiment-在-MATH-数据集上运行-SFT-2-分"><a href="#问题-sft-experiment-在-MATH-数据集上运行-SFT-2-分" class="headerlink" title="问题 (sft_experiment): 在 MATH 数据集上运行 SFT (2 分)"></a>问题 (sft_experiment): 在 MATH 数据集上运行 SFT (2 分)</h3><ol>
+<li><strong>不同数据量</strong> ：在 reasoning SFT 示例上运行 SFT，变化唯一示例数量 {128, 256, 512, 1024} 及全量数据集。调整学习率和 Batch Size 以在使用全量数据时达到至少 <strong>15%</strong> 的验证准确率。</li>
+</ol>
+<ul>
+<li><strong>交付物</strong> ：不同数据集大小对应的验证准确率曲线。</li>
+</ul>
+<ol>
+<li><strong>数据过滤</strong> ：过滤 SFT 示例，仅包含产生正确答案的示例。在过滤后的数据集上运行 SFT。</li>
+</ol>
+<ul>
+<li><strong>交付物</strong> ：报告过滤后数据集的大小及验证准确率曲线。比较与之前实验的结果。</li>
+</ul>
+<hr>
+<p><strong>[页 15]</strong></p>
+<h1 id="5-MATH-的专家迭代-Expert-Iteration"><a href="#5-MATH-的专家迭代-Expert-Iteration" class="headerlink" title="5. MATH 的专家迭代 (Expert Iteration)"></a>5. MATH 的专家迭代 (Expert Iteration)</h1><p>上一节我们发现通过过滤 SFT 数据中的坏样本可以提升模型。本节我们将更进一步：对<strong>基础模型自身生成的</strong>推理轨迹应用此过滤过程。这就是专家迭代 (Expert Iteration, EI)。</p>
+<p><strong>算法 2：专家迭代 (EI)</strong></p>
+<ol>
+<li>采样一批问题。</li>
+<li>对每个问题，从当前策略 <strong>$\pi_{\theta_{old}}$</strong> 采样 <strong>$G$</strong> 个输出。</li>
+<li>计算奖励，过滤出奖励为 1 的正确输出，构成数据集 <strong>$\mathcal{D}_{sft}$</strong>。</li>
+<li>在 <strong>$\mathcal{D}_{sft}$</strong> 上运行 SFT 更新模型。</li>
+</ol>
+<p><strong>提示</strong> ：</p>
+<ul>
+<li>vLLM <code>SamplingParams</code> 设置 <code>min_tokens=4</code> 以防空字符串。</li>
+<li>使用梯度裁剪。</li>
+</ul>
+<h3 id="问题-expert-iteration-experiment-运行专家迭代-2-分"><a href="#问题-expert-iteration-experiment-运行专家迭代-2-分" class="headerlink" title="问题 (expert_iteration_experiment): 运行专家迭代 (2 分)"></a>问题 (expert_iteration_experiment): 运行专家迭代 (2 分)</h3><p>在 MATH 数据集 (<code>/data/a5-alignment/MATH/train.jsonl</code>) 上运行 EI。</p>
+<ul>
+<li>变化每个问题的 rollout 数量 <strong>$G$</strong> 和 SFT 步骤的 epoch 数。</li>
+<li>使用 <strong>$n_{ei_steps} = 5$</strong>。</li>
+<li><strong>交付物</strong> ：</li>
+<li>不同配置的验证准确率曲线。</li>
+<li>一个在 MATH 上达到至少 <strong>15%</strong> 验证准确率的模型。</li>
+<li>简短讨论与 SFT 的比较及 EI 步骤间的性能变化。</li>
+<li>模型响应熵随训练变化的图表。</li>
+</ul>
+<hr>
+<p><strong>[页 16]</strong></p>
+<h1 id="6-策略梯度-Policy-Gradients-入门"><a href="#6-策略梯度-Policy-Gradients-入门" class="headerlink" title="6. 策略梯度 (Policy Gradients) 入门"></a>6. 策略梯度 (Policy Gradients) 入门</h1><p>本节简要介绍用于语言模型的策略梯度。DeepSeek R1 等强模型就是使用策略梯度训练的。</p>
+<h2 id="6-1-语言模型即策略"><a href="#6-1-语言模型即策略" class="headerlink" title="6.1 语言模型即策略"></a>6.1 语言模型即策略</h2><p>LM 定义了给定前缀 <strong>$s_t$</strong> 下下一个 token <strong>$a_t$</strong> 的概率分布。LM 是一个分类随机策略：<strong>$\pi_\theta(a_t|s_t) = [\text{softmax}(f_\theta(s_t))]_{a_t}$</strong>。</p>
+<h2 id="6-2-轨迹-Trajectories"><a href="#6-2-轨迹-Trajectories" class="headerlink" title="6.2 轨迹 (Trajectories)"></a>6.2 轨迹 (Trajectories)</h2><p>轨迹 <strong>$\tau = (s_0, a_0, …, s_T, a_T)$</strong>。在 LLM 中，环境是确定性的：<strong>$s_{t+1} = s_t || a_t$</strong>。</p>
+<p><strong>[页 17]</strong></p>
+<h2 id="6-3-奖励与回报-Rewards-and-Return"><a href="#6-3-奖励与回报-Rewards-and-Return" class="headerlink" title="6.3 奖励与回报 (Rewards and Return)"></a>6.3 奖励与回报 (Rewards and Return)</h2><p>对于验证领域，如果轨迹匹配真实答案则奖励为 1，否则为 0。我们关注非折现回报 (undiscounted return)。</p>
+<p>目标：最大化期望回报 <strong>$J(\theta) = \mathbb{E}<em>{\tau \sim \pi</em>\theta}[R(\tau)]$</strong>。</p>
+<h2 id="6-4-原始策略梯度-Vanilla-Policy-Gradient"><a href="#6-4-原始策略梯度-Vanilla-Policy-Gradient" class="headerlink" title="6.4 原始策略梯度 (Vanilla Policy Gradient)"></a>6.4 原始策略梯度 (Vanilla Policy Gradient)</h2><p>REINFORCE 策略梯度公式：</p>
+<div class="mathjax-display">
+$$
+\nabla_\theta J(\pi_\theta) = \mathbb{E}_{\tau \sim \pi_\theta} [\sum_{t=0}^T \nabla_\theta \log \pi_\theta(a_t|s_t) R(\tau)]
+$$
+</div>
+<p>（文档中提供了推导过程，包括对数导数技巧）。</p>
+<p><strong>[页 18]</strong></p>
+<p><strong>梯度的样本估计</strong> ：</p>
+<div class="mathjax-display">
+$$
+\hat{g} = \frac{1}{N} \sum_{i=1}^N \sum_{t=0}^T \nabla_\theta \log \pi_\theta(a_t^{(i)}|s_t^{(i)}) R(\tau^{(i)})
+$$
+</div>
+<h2 id="6-5-策略梯度基线-Baselines"><a href="#6-5-策略梯度基线-Baselines" class="headerlink" title="6.5 策略梯度基线 (Baselines)"></a>6.5 策略梯度基线 (Baselines)</h2><p>为了减少方差，我们从奖励中减去一个基线 <strong>$b(s_t)$</strong>。只要基线仅依赖于状态，梯度估计就是无偏的。</p>
+<p><strong>关于“策略梯度损失 (pg_loss)”的说明</strong> ：</p>
+<p>在 PyTorch 中，我们定义 <code>pg_loss</code> 是为了通过反向传播获得梯度。它本身不是一个有意义的评估指标。在 RL 中，应始终记录和报告 <strong>训练和验证奖励</strong> 。</p>
+<h2 id="6-6-异策略-Off-Policy-策略梯度"><a href="#6-6-异策略-Off-Policy-策略梯度" class="headerlink" title="6.6 异策略 (Off-Policy) 策略梯度"></a>6.6 异策略 (Off-Policy) 策略梯度</h2><p>REINFORCE 是同策略 (on-policy) 的，效率低。</p>
+<p>异策略方法（如 PPO, GRPO）使用旧策略 <strong>$\pi_{\theta_{old}}$</strong> 采样的轨迹来优化当前策略 <strong>$\pi_\theta$</strong>。这引入了重要性采样权重。</p>
+<hr>
+<p><strong>[页 20]</strong></p>
+<h1 id="7-组相对策略优化-Group-Relative-Policy-Optimization-GRPO"><a href="#7-组相对策略优化-Group-Relative-Policy-Optimization-GRPO" class="headerlink" title="7. 组相对策略优化 (Group Relative Policy Optimization, GRPO)"></a>7. 组相对策略优化 (Group Relative Policy Optimization, GRPO)</h1><h2 id="7-1-GRPO-算法"><a href="#7-1-GRPO-算法" class="headerlink" title="7.1 GRPO 算法"></a>7.1 GRPO 算法</h2><p><strong>优势估计 (Advantage Estimation)</strong></p>
+<p>GRPO 的核心思想是对每个问题采样多个输出，并利用它们计算基线。这避免了训练价值函数 <strong>$V_\phi(s)$</strong> 的需要。</p>
+<p>DeepSeekMath 和 R1 计算组归一化优势：</p>
+<div class="mathjax-display">
+$$
+A^{(i)} = \frac{r^{(i)} - \text{mean}(\{r\}) }{\text{std}(\{r\}) + \epsilon}
+$$
+</div>
+<p>Dr. GRPO 提出了一种简化版本，仅减去均值而不除以标准差，我们稍后会比较这两种方法。</p>
+<p><strong>GRPO 目标函数</strong></p>
+<p>结合了三个思想：</p>
+<ol>
+<li>异策略策略梯度。</li>
+<li>组归一化优势。</li>
+<li>裁剪机制 (Clipping)，类似于 PPO。</li>
+</ol>
+<p><strong>[页 21]</strong></p>
+<p><strong>算法 3：GRPO</strong></p>
+<p>（表格形式展示了 GRPO 的训练循环：采样问题 -&gt; 采样 G 个输出 -&gt; 计算奖励和优势 -&gt; 内部循环更新策略）。</p>
+<p><strong>GRPO-Clip 目标函数</strong> ：</p>
+<div class="mathjax-display">
+$$
+\text{per-token objective} = \min \left( \frac{\pi}{\pi_{old}} A, \text{clip}\left(\frac{\pi}{\pi_{old}}, 1-\epsilon, 1+\epsilon\right) A \right)
+$$
+</div>
+<p>（文档解释了裁剪如何防止策略变化过大）。</p>
+<h2 id="7-2-实现"><a href="#7-2-实现" class="headerlink" title="7.2 实现"></a>7.2 实现</h2><p><strong>计算优势（组归一化奖励）</strong></p>
+<p><strong>[页 22]</strong></p>
+<h3 id="问题-compute-group-normalized-rewards-组归一化-2-分"><a href="#问题-compute-group-normalized-rewards-组归一化-2-分" class="headerlink" title="问题 (compute_group_normalized_rewards): 组归一化 (2 分)"></a>问题 (compute_group_normalized_rewards): 组归一化 (2 分)</h3><p><strong>交付物</strong> ：实现 <code>compute_group_normalized_rewards</code>。</p>
+<ul>
+<li>输入：<code>reward_fn</code>, <code>rollout_responses</code>, <code>group_size</code> 等。</li>
+<li>功能：计算原始奖励，并在组内进行归一化（支持除以标准差或不除）。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_compute_group_normalized_rewards</code>。</li>
+</ul>
+<p><strong>朴素策略梯度损失</strong></p>
+<p><strong>[页 23]</strong></p>
+<h3 id="问题-compute-naive-policy-gradient-loss-朴素策略梯度-1-分"><a href="#问题-compute-naive-policy-gradient-loss-朴素策略梯度-1-分" class="headerlink" title="问题 (compute_naive_policy_gradient_loss): 朴素策略梯度 (1 分)"></a>问题 (compute_naive_policy_gradient_loss): 朴素策略梯度 (1 分)</h3><p><strong>交付物</strong> ：实现 <code>compute_naive_policy_gradient_loss</code>。</p>
+<ul>
+<li>公式：<strong>$-A_t \cdot \log p_\theta(o_t | q, o_{<t})$</strong>。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_compute_naive_policy_gradient_loss</code>。</li>
+</ul>
+<p><strong>GRPO-Clip 损失</strong></p>
+<h3 id="问题-compute-grpo-clip-loss-GRPO-Clip-损失-2-分"><a href="#问题-compute-grpo-clip-loss-GRPO-Clip-损失-2-分" class="headerlink" title="问题 (compute_grpo_clip_loss): GRPO-Clip 损失 (2 分)"></a>问题 (compute_grpo_clip_loss): GRPO-Clip 损失 (2 分)</h3><p><strong>交付物</strong> ：实现 <code>compute_grpo_clip_loss</code>。</p>
+<ul>
+<li>实现带裁剪的目标函数。</li>
+<li><strong>测试</strong> ：<code>pytest -k test_compute_grpo_clip_loss</code>。</li>
+</ul>
+<p>$$</p>
+<ul>
+<li>\min \left( \frac{\pi_\theta(o_t|q, o_{<br>[页 24]<br>策略梯度损失包装器 (Wrapper)<br>我们需要对比三种版本：<br>(a) no_baseline: 原始奖励作为优势。<br>(b) reinforce_with_baseline: 组归一化奖励作为优势。<br>© grpo_clip: GRPO-Clip 损失。<br>问题 (compute_policy_gradient_loss): 策略梯度包装器 (1 分)<br>交付物 ：实现 compute_policy_gradient_loss，根据 loss_type 分发调用。<br>[页 25]<br>带掩码的均值 (Masked mean)<br>通常我们将 loss 在序列维度求均值。<br>问题 (masked_mean): 带掩码均值 (1 分)<br>交付物 ：实现 masked_mean。<br>[页 26]<br>GRPO 微批次训练步<br>问题 (grpo_microbatch_train_step): 微批次训练步 (3 分)<br>交付物 ：实现 GRPO 的单次微批次更新。</li>
+</ul>
+<p>调用 compute_policy_gradient_loss。<br>使用 masked_mean 聚合 loss。<br>处理梯度累积。<br>测试 ：pytest -k test_grpo_microbatch_train_step。</p>
+<p>[页 27]<br>GRPO 训练循环<br>提供了一些起始超参数（LR&#x3D;1e-5, group_size&#x3D;8, etc.）。<br>注意：如果是 Off-policy 设置，需要计算一次 old_log_probs 并在内层循环复用（不要对 old log probs 求导）。<br>[页 28]<br>问题 (grpo_train_loop): GRPO 训练循环 (5 分)<br>交付物 ：实现完整的 GRPO 训练循环。</p>
+<p>开始训练并确认验证奖励提升。<br>提供验证奖励随步骤变化的图表和一些 rollout 示例。</p>
+<p>[页 29]<br>8. GRPO 实验<br>注意 ：如果发现超参数明显不好，可提前停止。<br>问题 (grpo_learning_rate): 调整学习率 (2 分)</p>
+<p>扫描学习率，报告最终验证答案奖励。<br>交付物 ：<br>验证奖励曲线。<br>一个达到至少 25% 验证准确率的模型。<br>简短讨论。</p>
+<p>基线的影响<br>比较 no_baseline 和 reinforce_with_baseline（On-policy 设置）。<br>问题 (grpo_baselines): 基线的影响 (2 分)</p>
+<p>交付物 ：验证奖励曲线及简短讨论。</p>
+<p>[页 30]<br>长度归一化 (Length normalization)<br>比较两种聚合 loss 的方式：</p>
+<p>masked_mean：对序列中未掩码的 token 求平均。<br>masked_normalize：求和后除以常数（如最大生成长度）。<br>（文档提供了一个代码示例展示梯度差异）。</p>
+<p>问题 (think_about_length_normalization): 思考长度归一化 (1 分)<br>交付物 ：比较两种方法的优缺点（无需运行实验）。<br>[页 31]<br>问题 (grpo_length_normalization): 长度归一化的影响 (2 分)<br>交付物 ：通过端到端 GRPO 训练比较两种归一化方法。报告曲线并评论稳定性（如梯度范数）。<br>组标准差归一化<br>比较是否在优势计算中除以组标准差。<br>问题 (grpo_group_standard_deviation): 标准差归一化的影响 (2 分)<br>交付物 ：比较 use_std_normalization 为 True 和 False 的情况。<br>[页 32]<br>Off-policy vs On-policy<br>On-policy 效率低。我们将实验 Off-policy（每个 rollout batch 进行多次梯度更新）。<br>问题 (grpo_off_policy): 实现 Off-policy GRPO<br>交付物 ：修改代码以支持多 epoch 更新，并正确计算和使用 old_log_probs。使用 grpo_clip 损失。<br>问题 (grpo_off_policy_sweep): Off-policy GRPO 超参数扫描 (4 分)<br>交付物 ：</p>
+<p>固定 rollout_batch_size&#x3D;256，扫描 epochs_per_rollout_batch 和 train_batch_size。<br>与 On-policy 运行进行比较（验证步骤 vs 挂钟时间）。<br>比较熵的变化。</p>
+<p>裁剪 (Clipping) 的消融实验<br>问题 (grpo_off_policy_clip_ablation): Off-policy GRPO-Clip 消融 (2 分)<br>交付物 ：实现无裁剪版本 (GRPO-No-Clip) 并在最佳 Off-policy 设置下运行。比较结果。<br>[页 33]<br>提示词的影响 (Effect of prompt)<br>比较 r1_zero 提示词与简单的 question_only 提示词。<br>问题 (grpo_prompt_ablation): 提示词消融 (2 分)<br>交付物 ：报告验证奖励曲线。解释为什么简单的提示词可能表现更好（或不同）。</p>
+<p>Leaderboard: MATH 上的 GRPO<br>问题 (leaderboard): 排行榜 (16 分)<br>交付物 ：在 2 张 H100 GPU 上训练 4 小时内 获得的最高验证准确率。</p>
+<p>提供随时间变化的验证准确率截图。<br>约束 ：</p>
+<p>使用 Qwen 2.5 Math 1.5B Base。<br>仅使用 MATH 数据集。<br>验证时必须使用 r1_zero 提示词和提供的 r1_zero_reward_fn。<br>验证参数：Temp 1.0, Max tokens 1024。</p>
+<p>系统优化提示 ：你可以优化并行方式（vLLM 和 Policy 并行），降低精度，使用 torch.compile 等。<br>[页 34]<br>10. 结语<br>恭喜完成这门课的最后一次作业！<br>参考文献<br>[列出了相关的论文，包括 Hendrycks et al., DeepSeek R1, STaR, OpenAI o1, Kimi k1.5, PPO 等]</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> cs336作业五文档</li>
+        <li><strong>作者:</strong> kjore</li>
+        <li><strong>创建于
+                :</strong> 2026-02-04 17:22:03</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-03-20 15:30:53
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kjore.github.io/2026/02/04/cs336作业五要求/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/cs336/">#cs336</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2026/02/07/%E8%A1%A1%E9%87%8FSQL%E5%A4%9A%E6%A0%B7%E6%80%A7/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">SQL查询多样性与相似性度量方法</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/01/30/%E6%8E%A8%E7%90%86/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">推理</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "top";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kjore/kjore.github.io",
+                    "data-repo-id": "R_kgDOQFKzDQ",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOQFKzDc4DOUdU",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">cs336作业五文档</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#CS336-%E4%BD%9C%E4%B8%9A-5-Alignment-%EF%BC%9A%E5%AF%B9%E9%BD%90%E4%B8%8E%E6%8E%A8%E7%90%86-RL"><span class="nav-text">CS336 作业 5 (Alignment)：对齐与推理 RL</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86-Reasoning-with-Language-Models"><span class="nav-text">2. 语言模型推理 (Reasoning with Language Models)</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#2-1-%E5%8A%A8%E6%9C%BA"><span class="nav-text">2.1 动机</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-2-%E6%80%9D%E7%BB%B4%E9%93%BE%E6%8E%A8%E7%90%86%E4%B8%8E%E6%8E%A8%E7%90%86-RL-Chain-of-Thought-Reasoning-and-Reasoning-RL"><span class="nav-text">2.2 思维链推理与推理 RL (Chain-of-Thought Reasoning and Reasoning RL)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E6%B5%8B%E9%87%8F-Zero-Shot-MATH-%E6%80%A7%E8%83%BD"><span class="nav-text">3. 测量 Zero-Shot MATH 性能</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-%E4%BD%BF%E7%94%A8-vLLM-%E8%BF%9B%E8%A1%8C%E7%A6%BB%E7%BA%BF%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86"><span class="nav-text">3.1 使用 vLLM 进行离线语言模型推理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-Zero-shot-MATH-%E5%9F%BA%E7%BA%BF"><span class="nav-text">3.2 Zero-shot MATH 基线</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-math-baseline-4-%E5%88%86"><span class="nav-text">问题 (math_baseline): 4 分</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-MATH-%E7%9A%84%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83-Supervised-Finetuning"><span class="nav-text">4. MATH 的监督微调 (Supervised Finetuning)</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1-%E4%BD%BF%E7%94%A8-Hugging-Face-%E6%A8%A1%E5%9E%8B"><span class="nav-text">4.1 使用 Hugging Face 模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-SFT-%E8%BE%85%E5%8A%A9%E6%96%B9%E6%B3%95"><span class="nav-text">4.2 SFT 辅助方法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-tokenize-prompt-and-output-%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%92%8C%E8%BE%93%E5%87%BA%E5%88%86%E8%AF%8D-2-%E5%88%86"><span class="nav-text">问题 (tokenize_prompt_and_output): 提示词和输出分词 (2 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-compute-entropy-%E9%80%90%E8%AF%8D%E7%86%B5-1-%E5%88%86"><span class="nav-text">问题 (compute_entropy): 逐词熵 (1 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-get-response-log-probs-%E5%93%8D%E5%BA%94%E5%AF%B9%E6%95%B0%E6%A6%82%E7%8E%87-2-%E5%88%86"><span class="nav-text">问题 (get_response_log_probs): 响应对数概率 (2 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-masked-normalize-%E5%B8%A6%E6%8E%A9%E7%A0%81%E5%BD%92%E4%B8%80%E5%8C%96-1-%E5%88%86"><span class="nav-text">问题 (masked_normalize): 带掩码归一化 (1 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-sft-microbatch-train-step-%E5%BE%AE%E6%89%B9%E6%AC%A1%E8%AE%AD%E7%BB%83%E6%AD%A5-3-%E5%88%86"><span class="nav-text">问题 (sft_microbatch_train_step): 微批次训练步 (3 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-log-generations-%E8%AE%B0%E5%BD%95%E7%94%9F%E6%88%90-1-%E5%88%86"><span class="nav-text">问题 (log_generations): 记录生成 (1 分)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3-SFT-%E5%AE%9E%E9%AA%8C"><span class="nav-text">4.3 SFT 实验</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-sft-experiment-%E5%9C%A8-MATH-%E6%95%B0%E6%8D%AE%E9%9B%86%E4%B8%8A%E8%BF%90%E8%A1%8C-SFT-2-%E5%88%86"><span class="nav-text">问题 (sft_experiment): 在 MATH 数据集上运行 SFT (2 分)</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-MATH-%E7%9A%84%E4%B8%93%E5%AE%B6%E8%BF%AD%E4%BB%A3-Expert-Iteration"><span class="nav-text">5. MATH 的专家迭代 (Expert Iteration)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-expert-iteration-experiment-%E8%BF%90%E8%A1%8C%E4%B8%93%E5%AE%B6%E8%BF%AD%E4%BB%A3-2-%E5%88%86"><span class="nav-text">问题 (expert_iteration_experiment): 运行专家迭代 (2 分)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#6-%E7%AD%96%E7%95%A5%E6%A2%AF%E5%BA%A6-Policy-Gradients-%E5%85%A5%E9%97%A8"><span class="nav-text">6. 策略梯度 (Policy Gradients) 入门</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#6-1-%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%8D%B3%E7%AD%96%E7%95%A5"><span class="nav-text">6.1 语言模型即策略</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-2-%E8%BD%A8%E8%BF%B9-Trajectories"><span class="nav-text">6.2 轨迹 (Trajectories)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-3-%E5%A5%96%E5%8A%B1%E4%B8%8E%E5%9B%9E%E6%8A%A5-Rewards-and-Return"><span class="nav-text">6.3 奖励与回报 (Rewards and Return)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-4-%E5%8E%9F%E5%A7%8B%E7%AD%96%E7%95%A5%E6%A2%AF%E5%BA%A6-Vanilla-Policy-Gradient"><span class="nav-text">6.4 原始策略梯度 (Vanilla Policy Gradient)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-5-%E7%AD%96%E7%95%A5%E6%A2%AF%E5%BA%A6%E5%9F%BA%E7%BA%BF-Baselines"><span class="nav-text">6.5 策略梯度基线 (Baselines)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-6-%E5%BC%82%E7%AD%96%E7%95%A5-Off-Policy-%E7%AD%96%E7%95%A5%E6%A2%AF%E5%BA%A6"><span class="nav-text">6.6 异策略 (Off-Policy) 策略梯度</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#7-%E7%BB%84%E7%9B%B8%E5%AF%B9%E7%AD%96%E7%95%A5%E4%BC%98%E5%8C%96-Group-Relative-Policy-Optimization-GRPO"><span class="nav-text">7. 组相对策略优化 (Group Relative Policy Optimization, GRPO)</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#7-1-GRPO-%E7%AE%97%E6%B3%95"><span class="nav-text">7.1 GRPO 算法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-2-%E5%AE%9E%E7%8E%B0"><span class="nav-text">7.2 实现</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-compute-group-normalized-rewards-%E7%BB%84%E5%BD%92%E4%B8%80%E5%8C%96-2-%E5%88%86"><span class="nav-text">问题 (compute_group_normalized_rewards): 组归一化 (2 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-compute-naive-policy-gradient-loss-%E6%9C%B4%E7%B4%A0%E7%AD%96%E7%95%A5%E6%A2%AF%E5%BA%A6-1-%E5%88%86"><span class="nav-text">问题 (compute_naive_policy_gradient_loss): 朴素策略梯度 (1 分)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%97%AE%E9%A2%98-compute-grpo-clip-loss-GRPO-Clip-%E6%8D%9F%E5%A4%B1-2-%E5%88%86"><span class="nav-text">问题 (compute_grpo_clip_loss): GRPO-Clip 损失 (2 分)</span></a></li></ol></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2025</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-terminal" style="color: #38BDF8"></i>&nbsp;&nbsp;<a href="/">kjore</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 50 篇文章
+                    </span>
+                    
+                        <span>
+                            共 178.6k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/mathjax-init.js" defer></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/theme-enhancements.js" defer></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script src="/js/build/libs/mermaid.min.js"></script>
+
+    
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>

@@ -1,0 +1,322 @@
+/* ==========================================================================
+   Minimalist High-Texture Dark Tech Theme Polish for Hexo Redefine
+   ========================================================================== */
+
+:root.dark,
+html.dark {
+  --background-color: #0b0e14;
+  --second-background-color: #111620;
+  --third-background-color: #181f2c;
+  --shadow-color-1: rgba(0, 0, 0, 0.45);
+  --shadow-color-2: rgba(0, 0, 0, 0.3);
+  --border-color: rgba(148, 163, 184, 0.14);
+  --selection-color: rgba(56, 189, 248, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero Banner: Deep-space micro-grid + aurora glow + gradient title
+   -------------------------------------------------------------------------- */
+html.dark .home-banner-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, #000 20%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+html.dark .home-banner-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 34%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 72% 28%, rgba(129, 140, 248, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(11, 14, 20, 0.42) 0%, rgba(11, 14, 20, 0.72) 76%, #0b0e14 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.home-banner-container .content {
+  position: relative;
+  z-index: 2;
+}
+
+html.dark .home-banner-container .description {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 52%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.2));
+  letter-spacing: 0.02em;
+}
+
+html.dark .home-banner-container .description p,
+html.dark .home-banner-container .description #subtitle {
+  -webkit-text-fill-color: #cbd5e1;
+  color: #cbd5e1;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Social capsule & breathing scroll-down indicator */
+html.dark .home-banner-container .social-contacts {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .home-banner-container .social-contact-item a:hover {
+  color: #38bdf8;
+}
+
+@keyframes float-down {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.home-banner-container .fa-arrow-down {
+  animation: float-down 2.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   2. Unified Edge-to-Edge Glassmorphism Navbar
+   -------------------------------------------------------------------------- */
+html.dark .navbar-container {
+  background: rgba(11, 14, 20, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+html.dark .navbar-container .navbar-content,
+html.dark .navbar-container .navbar-content::before,
+html.dark .navbar-container .navbar-content::after {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Linear-style Cards with Mouse Spotlight Glow + Pill Badges
+   -------------------------------------------------------------------------- */
+html.dark .home-article-item,
+html.dark .home-sidebar-container .sticky-container,
+html.dark .article-content-container,
+html.dark .post-toc-wrap {
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+html.dark .home-article-item {
+  position: relative;
+  overflow: hidden;
+}
+
+html.dark .home-article-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, -200px) var(--mouse-y, -200px),
+    rgba(56, 189, 248, 0.1),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.dark .home-article-item:hover::before {
+  opacity: 1;
+}
+
+html.dark .home-article-item:hover {
+  border-color: rgba(56, 189, 248, 0.38);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(56, 189, 248, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Category & Tag Pill Badges */
+html.dark .home-article-category a,
+html.dark .home-article-tag a {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html.dark .home-article-category a:hover,
+html.dark .home-article-tag a:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+
+/* --------------------------------------------------------------------------
+   4. Article Typography, Headings, Tables, Code Blocks & TOC
+   -------------------------------------------------------------------------- */
+html.dark .markdown-body h2 {
+  position: relative;
+  padding-left: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+html.dark .markdown-body h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.18em;
+  bottom: 0.45em;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8, #818cf8);
+}
+
+/* Refined dark tables */
+html.dark .markdown-body table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+html.dark .markdown-body table th {
+  background: rgba(56, 189, 248, 0.08);
+  color: #e2e8f0;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+html.dark .markdown-body table tr:nth-child(even) td {
+  background: rgba(148, 163, 184, 0.03);
+}
+
+html.dark .markdown-body table tr:hover td {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+/* Refined code blocks */
+html.dark .highlight-container,
+html.dark figure.highlight {
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Inline code */
+html.dark .markdown-body :not(pre) > code {
+  background-color: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 5px;
+  padding: 0.12em 0.42em;
+  font-size: 0.88em;
+}
+
+/* Blockquote tech accent */
+html.dark .markdown-body blockquote {
+  border-left: 3px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.06);
+  border-radius: 0 8px 8px 0;
+}
+
+/* TOC active indicator */
+html.dark .post-toc .nav .active > .nav-link,
+html.dark .post-toc .nav .active-current > .nav-link {
+  color: #38bdf8 !important;
+  border-left: 2px solid #38bdf8;
+  padding-left: 0.5rem;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), transparent);
+  border-radius: 0 6px 6px 0;
+}
+
+/* MathJax display container spacing & horizontal scroll on mobile */
+.mathjax-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+  margin: 0.8rem 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. About Page Tech Stack Badges & Geek Cards
+   -------------------------------------------------------------------------- */
+.tech-badge-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.tech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #7dd3fc;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tech-badge:hover {
+  transform: translateY(-1px);
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.github-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.github-stats-grid img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(17, 22, 32, 0.7);
+}
+
+/* Clean custom scrollbar */
+html.dark ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #0b0e14;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kjore">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kjore.github.io/2026/03/13/索引优化/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:type" content="article">
+<meta property="og:title" content="自动模式设计综述">
+<meta property="og:url" content="https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/index.html">
+<meta property="og:site_name" content="kjore&#39;s blog">
+<meta property="og:description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kjore.github.io/img/head.png">
+<meta property="article:published_time" content="2026-03-12T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-03-14T06:11:12.000Z">
+<meta property="article:author" content="kjore">
+<meta property="article:tag" content="综述">
+<meta property="article:tag" content="论文研读">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kjore.github.io/img/head.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/head.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/head.png">
+    <meta name="theme-color" content="#38BDF8">
+    <link rel="shortcut icon" href="/img/head.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            自动模式设计综述 | kjore&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>(function(){var k='REDEFINE-THEME-STATUS';if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify({isDark:true}));document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';if(document.body){document.body.classList.add('dark-mode');document.body.classList.remove('light-mode');}}})();</script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kjore.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.75,"image_border_radius":"12px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":true,"family":"JetBrains Mono","url":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-dark.webp","skip_dirs":[]}},"colors":{"primary":"#38BDF8","secondary":null,"default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":true,"family":"Noto Sans SC","url":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1040px","sidebar_width":"220px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/head.png","description":"kjore 的技术博客 — AI/LLM、数据库与计算机系统学习笔记"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"kjore's blog","subtitle":{"text":["路虽远，行则将至","事虽难，不做不成","AI · Database · Systems"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":90,"backing_speed":60,"starting_delay":400,"backing_delay":1800,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#f1f5f9"},"text_style":{"title_size":"3rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/kjore"},{"icon":"fa-brands fa-zhihu","url":"https://www.zhihu.com/people/19-30-31-12"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#0b0e14","right":"#0b0e14","transparency":75},"width":{"home":"1200px","pages":"1040px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"专注 AI / LLM、数据库与计算机系统学习笔记","show_on_mobile":true,"links":{"归档":{"path":"/archives","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories","icon":"fa-regular fa-folder"},"标签":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":4}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-terminal\" style=\"color: #38BDF8\"></i>","start":"2025/10/21 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2025/10/21 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="kjore's blog" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/head.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                kjore&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                        >
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/link"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/link"
+                        >
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">自动模式设计综述</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/head.png">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kjore</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-03-13</span>
+        <span class="mobile">2026-03-13</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-03-14 14:11:12</span>
+            <span class="mobile">2026-03-14 14:11:12</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/AI4DB/">AI4DB</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/">论文研读</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E7%BB%BC%E8%BF%B0/">综述</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>4.7k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>16 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<p>《Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning》</p>
+<p>探索 SQL 和 NoSQL 数据库自动化<strong>模式调优</strong>方法的实质性工作，也是首个提出用于评估和比较不同模式调优解决方案的分类体系的工作。本综述有助于探讨当前解决方案的动机与能力之间的差距，并据此确定未来的研究方向。通俗点来讲就是探究数据库内部数据结构设计的自动化方法，使其跑得更快，效果更好。</p>
+<h1 id="关系型数据库自动化模式设计"><a href="#关系型数据库自动化模式设计" class="headerlink" title="关系型数据库自动化模式设计"></a>关系型数据库自动化模式设计</h1><p>关系型数据库的自动化模式设计主要侧重于物理模型设计。</p>
+<p>物理结构设计包括：</p>
+<ul>
+<li>辅助加速对象：索引、物化视图</li>
+<li>底层数据组织对象：在多维关系型数据库中使用的聚簇键，在无共享并行数据库系统中使用的分区键。</li>
+</ul>
+<p>自动化物理设计通常三步走：</p>
+<ol>
+<li>生成可能的备选方案</li>
+<li>评估备选方案</li>
+<li>选择代价最低的最佳方案</li>
+</ol>
+<p>基于上述流程，研究人员将自动化物理设计拆解为两个最核心的技术维度：</p>
+<ul>
+<li>代价模型 (Cost Model)：它是系统的“评估裁判” 。主要负责评估所有备选设计，并估算出每种设计在跑完整的工作负载时的总代价是多少。</li>
+<li>搜索策略 (Search Strategy)：它是系统的“寻宝猎人” 。由于可能的组合方式成千上万，它的任务是使用高效的算法，在茫茫多的物理配置中，找到总代价最低的那个最优解。</li>
+</ul>
+<h2 id="cost-model"><a href="#cost-model" class="headerlink" title="cost model"></a>cost model</h2><h3 id="独立代价模型"><a href="#独立代价模型" class="headerlink" title="独立代价模型"></a>独立代价模型</h3><p>在数据库系统外部构建的代价模型</p>
+<ul>
+<li>概率模型：早期的学者（如 Stonebraker 和 Schkolnick）尝试基于事务的统计属性（比如某个列在查询中出现的概率）来算账。</li>
+<li>预测与经验：有些人使用指数平滑技术来进行预测 ，或者把人类专家的经验写成基于规则的专家系统。</li>
+<li>公式推算：采用简单的线性成本模型估算查询涉及的行数，或者使用分析成本模型预测数据相关性对索引查找的影响。此外，还有基于 I&#x2F;O 的模型，通过计算页面&#x2F;块的访问次数，或者综合计算 I&#x2F;O 和 CPU 操作的加权总和来衡量成本。</li>
+</ul>
+<p>基于外部代价模型的方法存在严重的缺陷。它们无法保证所建议的存储方案能被优化器充分利用。此外，每当优化器发生变化时，相关工具就会过时。</p>
+<h3 id="优化器代价模型"><a href="#优化器代价模型" class="headerlink" title="优化器代价模型"></a>优化器代价模型</h3><p>直接借用查询优化器自带的成本模型，生成的物理方案基于从优化器中提取的信息，因此能够被优化器充分利用。此外，如果优化器随时间演进，这些方案也能保持同步<br>但是，对于包含多列的海量数据库，通过传统的全表扫描技术创建统计信息是不可行的。</p>
+<p>微软在 1997 年的 Auto-admin 项目中首创了将“what-if”接口扩展到优化器的做法 。<br>它的巧妙之处在于：不需要真刀真枪地去硬盘上建索引（物化），而是通过向系统目录中注入虚假的元数据和统计信息，在优化器内部“模拟”这些物理结构 。这种神仙操作后来被许多商业数据库采纳（比如 PostgreSQL 里的 HypoPG 插件）。</p>
+<p>面对庞大的数据库，备选方案太多，导致系统要频繁调用这个“what-if”接口，这会带来极其高昂的计算成本。<br>对此，后来的研究提出了快速的“what-if”优化技术以减少调用次数，或者将优化器方法与知识库方法结合起来使用。</p>
+<h3 id="学习型代价模型"><a href="#学习型代价模型" class="headerlink" title="学习型代价模型"></a>学习型代价模型</h3><p>虽然调用原生优化器很精准，但频繁调用的开销依然太大，而且一旦优化器对数据基数（Cardinality）估计错误，就会导致系统完美错过真正好的配置。为了打破这个瓶颈，学术界迎来了最新的进化方向：用机器学习来预估成本。</p>
+<p>不再依赖预先写死的成本公式，而是利用深度神经网络（DNN）和强化学习（RL）等机器学习技术来估算成本 。<br>整个策略的核心目标是：在完全不需要先验成本模型知识的情况下进行调优，整个成本模型是靠 AI “学习”出来的。</p>
+<p>像 Oracle 这种云端自治数据库，就是通过在现有的数据库系统中引入机器学习代理（ML agents）来实现的。<br>更有一些研究（如 NoisePage 项目）干脆另起炉灶，试图创建全新的数据库架构，彻底依靠各种 ML 算法来预测部署某些配置能带来多少收益和成本。</p>
+<h2 id="search-strategy"><a href="#search-strategy" class="headerlink" title="search strategy"></a>search strategy</h2><h3 id="精确方法"><a href="#精确方法" class="headerlink" title="精确方法"></a>精确方法</h3><p>通过考虑所有可能的设计选择来确定一组最优物理结构。<br>问题：</p>
+<ol>
+<li>必须进行大幅度简化；</li>
+<li>如果查询处理策略或数据库管理系统（DBMS）的其他建模方面发生变化，模型就会失效。</li>
+</ol>
+<h3 id="近似方法"><a href="#近似方法" class="headerlink" title="近似方法"></a>近似方法</h3><ol>
+<li>传统启发式与算法流派 (Heuristic &amp; Algorithmic Solutions)</li>
+</ol>
+<p>这是最广泛使用的一类方法，核心思想是“基于经验法则”来大幅度修剪搜索空间，砍掉那些明显不靠谱的方案 。</p>
+<ul>
+<li><strong>贪心算法 (Greedy approaches)</strong> ：就像吃自助餐，每次都挑眼前最贵的拿。系统会在每一步都选择当前看来能最大程度降低成本的物理结构（比如先建一个收益最高的索引，再建第二高的），直到受到内存或磁盘空间的限制。</li>
+<li><strong>进化&#x2F;遗传算法 (Evolutionary&#x2F;Genetic algorithms)</strong> ：模拟大自然的优胜劣汰。系统先随机生成几套调优方案，把表现好的方案“交配”（组合它们优秀的索引），并引入一些“突变”，一代代繁衍出更优的配置。</li>
+<li><strong>分支定界 (Branch-and-bound) 与松弛法 (Relaxation-based)</strong> ：这类算法通过设定上下限，在搜索树中果断砍掉那些哪怕发挥到极致也不如当前已知方案的“树枝”，从而极大地加快搜索速度。</li>
+</ul>
+<ol start="2">
+<li>数学与组合优化流派 (Combinatorial Optimization)</li>
+</ol>
+<p>当问题变得复杂，比如不仅要考虑查询变快，还要考虑硬盘装不装得下时，研究人员就会请出数学模型：</p>
+<ul>
+<li><strong>背包问题 (Knapsack Problem) 模型</strong> ：这是一个非常经典的隐喻。假设你的数据库内存（背包容量）只有 10GB，而备选的索引和视图（物品）加起来有 50GB。每个索引都有自己的“体积”（占用空间）和“价值”（为查询省下的时间）。系统会使用多项式时间近似算法，或者变体的背包算法搭配随机交换机制，来计算怎么往这 10GB 内存里塞索引，能让整体的提速价值最大化 。</li>
+<li><strong>整数线性规划 (ILP)</strong> ：有些研究会把物理设计转化为严谨的 ILP 数学公式，然后丢给专业的商业数学求解器（比如利用拉格朗日松弛或列生成技术）去算出一个非常接近最优解的答案，并给出一个明确的误差范围。</li>
+</ul>
+<ol start="3">
+<li>前沿流派：基于学习的方法 (Learning-based Approaches)</li>
+</ol>
+<p><strong>传统的近似算法有一个通病：它们都是“一锤子买卖”，</strong> <strong>缺乏学习机制</strong> ，不知道去反思自己刚刚推荐的方案到底好不好。为了解决这个问题，研究人员引入了最前沿的 AI 技术：</p>
+<ul>
+<li><strong>强化学习与深度强化学习 (RL &amp; DRL)</strong> ：这就像训练一只小狗。系统把调优过程建模为“马尔可夫决策过程 (MDP)”。AI 代理在数据库里尝试添加或删除某个索引（做出动作），如果查询变快了，就给它一个“奖励”；如果变慢了，就给个“惩罚”。</li>
+<li><strong>举一反三的能力</strong> ：通过不断地试错和深度强化学习，AI 能够自己总结出在特定工作负载下（无论是 OLAP 还是 OLTP），挑选索引或物化视图的最佳策略。</li>
+</ul>
+<h2 id="物理数据库设计方法概述"><a href="#物理数据库设计方法概述" class="headerlink" title="物理数据库设计方法概述"></a>物理数据库设计方法概述</h2><h3 id="前-AutoAdmin-时代"><a href="#前-AutoAdmin-时代" class="headerlink" title="前 AutoAdmin 时代"></a>前 AutoAdmin 时代</h3><p>物理设计问题早在 70 年代初就被提出来了，最开始大家只盯着“怎么给文件选最优的索引”这一个问题。<br>早期的科学家们试图用基于概率的精确分析模型来求出“完美”的索引集合。但尴尬的是，穷举所有组合的计算量太大了，这种方法根本没法在现实中用。<br>后来大家妥协了，开始寻找“近似解”，并且把研究范围扩大到了有限的物理结构上，比如索引、数据分区、多维聚簇，以及专门针对数据仓库（OLAP）的物化视图 。<br>这个时代最大的特点是——所有的研究都停留在学术论文里，没有任何人开发出能直接用在商业数据库里的物理设计工具</p>
+<h3 id="AutoAdmin-开启的工业化革命"><a href="#AutoAdmin-开启的工业化革命" class="headerlink" title="AutoAdmin 开启的工业化革命"></a>AutoAdmin 开启的工业化革命</h3><p>1996年，微软研究院启动了鼎鼎大名的 AutoAdmin 项目，目标就是让关系型数据库学会“自我调优” 。<br>1998 年，随 SQL Server 7.0 发布了第一个物理设计工具——索引调优向导 (Index Tuning Wizard, ITW) 。它的杀手锏就是我们在上一节聊过的“扩展了查询优化器以支持 what-if（假设）接口” 。<br>到了 SQL Server 2005，ITW 升级成了功能完备的“数据库引擎调优顾问 (DTA)” 。DTA 非常强大，它能综合推荐索引、索引视图甚至水平范围分区。<br>为了应对大型数据库，它还使用了工作负载压缩等技术。<br>早期工具的问题是，它们不知道什么时候该启动，必须靠 DBA 凭直觉去点运行。因此，微软后来开发了 Alerter（轻量级警报器，告诉你什么时候该调优了）和在线索引选择工具（持续监控并随时修改设计），迈出了走向真正的“自动化”的重要一步。</p>
+<h3 id="AutoAdmin-之后至今"><a href="#AutoAdmin-之后至今" class="headerlink" title="AutoAdmin 之后至今"></a>AutoAdmin 之后至今</h3><p>在这段时期，物理架构调优被明确划分为了三种模式：手动&#x2F;离线 (Manual)、半自动 (Semi-automatic) 和 全自动&#x2F;在线 (Full-automatic)。</p>
+<ol>
+<li><p>各大商业巨头跟进的“手动&#x2F;离线模式”有了微软的带头，其他巨头迅速跟进：</p>
+<p><strong>IBM</strong>：推出了 DB2 Design Advisor，能把索引、物化视图、分区和多维聚簇 (MDC) 放在一起综合推荐 。其底层用到了背包算法、遗传算法等高级技巧。</p>
+<p><strong>Oracle</strong>：在 10g 版本推出了 SQL Access Advisor，随后在 11g 中也加入了分区推荐功能。</p>
+</li>
+<li><p>走向未来的“全自动&#x2F;在线模式”学术界觉得离线工具还需要人点鼠标，不够酷，于是研究重点转向了完全不需要人工干预的在线技术：</p>
+<p><strong>数据库破解 (Database Cracking)</strong>：这是一个极其聪明的想法。它把每次查询不单单看作是取数据，而是看作一次“顺手整理数据库”的建议。一边查询，系统一边在后台把数据“破解”成更小的块，渐渐地索引就自己建立起来了。</p>
+<p><strong>持续监控与调优系统</strong>：像 QUIET、COLT 这样的框架，它们在后台默默盯着工作负载的变化，收集统计信息，一旦发现性能下降，立刻在线自动调整物理设计。</p>
+</li>
+<li><p>AI 时代：自动驾驶数据库 (Self-driving RDBMS)这是目前最前沿的方向，把机器学习 (ML) 和强化学习 (RL) 塞进了数据库引擎里。</p>
+<p><strong>宏观统筹</strong>：这些系统（如 Peloton&#x2F;NoisePage）不再局限于某一个功能，而是预测未来的工作负载，把物理设计、参数配置、硬件资源一把抓，实现真正的“无人驾驶”。</p>
+<p><strong>开源与商业落地</strong>：像开源的 openGauss 数据库集成了各种“学习型优化器”，而商业界也有了 Oracle 自治数据库 (Autonomous database)、阿里云自研数据库，以及微软 Azure 中全自动化的索引服务。</p>
+</li>
+</ol>
+<h1 id="nosql自动化模式设计"><a href="#nosql自动化模式设计" class="headerlink" title="nosql自动化模式设计"></a>nosql自动化模式设计</h1><h2 id="nosql的分类"><a href="#nosql的分类" class="headerlink" title="nosql的分类"></a>nosql的分类</h2><ul>
+<li>键值存储 (Key-Value)：最简单的架构，像字典一样通过唯一的“键”来找“值”。</li>
+<li>文档存储 (Document)：键值对的升级版，值变成了半结构化的文档（如 JSON），极其灵活，每条文档的结构甚至可以完全不一样。</li>
+<li>宽列存储 (Wide-Column)：数据存在“列族”里，不同行可以有完全不同的列，随时可以动态添加。</li>
+<li>图数据库 (Graph)：基于节点（实体）和边（关系）的结构，专门处理复杂的关系网。</li>
+</ul>
+<p>模型层级 (Level of Data Model)：<br>分为单模型 (Single-model) 和 多模型 (Multi-model) 。<br>现在的趋势是“多存储系统（Polystores）”，也就是一个大系统里同时混用好几种不同类型的数据库。这就需要设计一个全局统一的虚拟骨架（ metamodels，如 NoAM, U-Schema）来整合它们 。</p>
+<p>为 NoSQL 发明了三种截然不同的设计套路</p>
+<p>第一派：正向工程 (Forward Engineering &#x2F; Schema-first)</p>
+<p><strong>—— “先画图纸，再盖大楼”</strong><br>这种方法是从传统的概念图（比如 UML 或 ER 图）或者现成的关系型数据库出发，通过一套规则把它们“翻译”成 NoSQL 的数据模型。它又分为两个子流派：</p>
+<ul>
+<li><strong>工作负载无关 (Workload-agnostic)</strong> ：也就是“闭门造车派”。它们只关心怎么制定转换规则（比如把关系表的某行变成 JSON 文档），完全不管数据库以后要跑什么查询。</li>
+<li><strong>工作负载驱动 (Workload-driven)</strong> <strong>：也就是“量体裁衣派”。它们会先分析程序会跑哪些查询（读多还是写多），然后通过</strong> <strong>反范式化（denormalization，也就是故意制造数据冗余）</strong> 来优化查询性能。比如著名的 CONST 系统，就是目前唯一一个能在线监控宽列存储工作负载并自动修改架构的闭环系统 。</li>
+</ul>
+<p>第二派：逆向工程 (Reverse Engineering)</p>
+<p><strong>—— “从废墟中还原建筑图纸”</strong></p>
+<p>NoSQL 最大的特点是“无模式”，写数据时随心所欲，但这会导致后期根本不知道库里到底存了啥格式的数据。</p>
+<ul>
+<li>为了方便开发人员写查询语句、理解和可视化数据，科学家们研发了逆向工程 。</li>
+<li>它的核心工作就是直接去扫描数据库里现存的海量 JSON 散乱数据，然后用算法硬生生地总结（推断）出一套逻辑或物理层面的结构图（Schema）出来 。</li>
+</ul>
+<p>第三派：往返工程 (Roundtrip Engineering)</p>
+<p><strong>—— “图纸与大楼实时同步”</strong><br>这是最高级的形态，也是目前研究最少的一块 。</p>
+<ul>
+<li>它结合了正向和逆向工程。因为在现代开发中，代码和模型是相互关联的 。</li>
+<li>它的目标是实现双向转换：如果你在概念图上修改了骨架，底层数据库会自动跟着变；反过来，如果你在底层数据库里加了新字段，上层的概念图纸也能瞬间自我更新 。</li>
+</ul>
+<h1 id="衡量数据库模式设计方法"><a href="#衡量数据库模式设计方法" class="headerlink" title="衡量数据库模式设计方法"></a>衡量数据库模式设计方法</h1><h2 id="工作负载类型"><a href="#工作负载类型" class="headerlink" title="工作负载类型"></a>工作负载类型</h2><p>数据库在干活时，主要面临三种情况：</p>
+<ul>
+<li>事务型 (OLTP)：比如电商双十一，疯狂地小批量插入和修改订单 。</li>
+<li>分析型 (OLAP)：比如年底算总账，进行极其复杂的历史数据大盘点 。</li>
+<li>混合型 (Hybrid)：既要快速接单，又要实时出报表 。<br>对比：SQL 数据库已经有能够同时搞定混合工作负载 (Hybrid) 的物理调优方案了 。但是，NoSQL 领域目前还没有任何支持混合工作负载的模式设计方案，主要原因是 NoSQL 在处理事务和分析时，逻辑模式的差异实在太大了 。</li>
+</ul>
+<h2 id="调优方式"><a href="#调优方式" class="headerlink" title="调优方式"></a>调优方式</h2><ol>
+<li>静态&#x2F;离线调优 (Static&#x2F;Offline)：系统像个没主见的助理，算出一套方案后提交给数据库管理员 (DBA)，问“老板，您看这个行吗？” 。<br>缺点：极度依赖人工，且只适用于工作负载稳定不变的场景 。大多数 SQL 和 NoSQL 的研究目前都还停留在这一步 。</li>
+<li>动态&#x2F;在线调优 (Dynamic&#x2F;Online)：系统是个成熟的管家，自己盯着数据流，发现不对劲就全自动调整架构，不需要人工干预 。SQL 领域已经有很多这种在线方案（比如前文提到的数据库破解技术）。而 NoSQL 领域目前仅仅只有 CONST 这一个系统能做到 。</li>
+<li>被动 (Reactive) vs. 主动 (Proactive)：<br>被动：出了问题、查询变慢了再去改结构 。<br>主动：能够预测未来几个小时会发生什么，提前把索引和分区建好 。目前只有 SQL 数据库有主动式的研究，NoSQL 领域的主动式调优完全是一片空白 。</li>
+<li>内部 (Internal) vs. 外部 (External)：调优模块是硬编码塞进数据库引擎内部（难维护，但不易受干扰），还是作为一个独立的外部管家（容易移植复用给其他数据库）。</li>
+</ol>
+<h1 id="未来的四大黄金研究方向"><a href="#未来的四大黄金研究方向" class="headerlink" title="未来的四大黄金研究方向"></a>未来的四大黄金研究方向</h1><ul>
+<li>NoSQL 的完全自治在线调优：填补目前的巨大空白，让 NoSQL 也能全自动实现在线架构调整 。</li>
+<li>控制在线调优的“副作用”：在线调优会消耗系统资源（开销）。未来的系统需要更聪明，不仅要能预测改版的好处，还要防止系统因为一时的流量波动而产生过度反应（频繁瞎折腾）。</li>
+<li>开发主动式（预测型）方法：运用机器学习，精准预测变化发生的时间点，让调优走在问题发生之前（尤其是针对 NoSQL）。</li>
+<li>多模型数据库的统一设计：未来的数据库将是“缝合怪”（一个大系统里兼顾关系表、文档、图等多种模型）。为这种“多模型数据库”设计一套通用的、全局的自动架构方法，是下一个风口.</li>
+</ul>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 自动模式设计综述</li>
+        <li><strong>作者:</strong> kjore</li>
+        <li><strong>创建于
+                :</strong> 2026-03-13 00:00:00</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-03-14 14:11:12
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kjore.github.io/2026/03/13/索引优化/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/">#论文研读</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%BB%BC%E8%BF%B0/">#综述</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2026/03/14/dbot/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">D-Bot：基于LLM的数据库诊断系统</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/03/11/GPTune/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">参数调优《GPTune》</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "top";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kjore/kjore.github.io",
+                    "data-repo-id": "R_kgDOQFKzDQ",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOQFKzDc4DOUdU",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">自动模式设计综述</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%85%B3%E7%B3%BB%E5%9E%8B%E6%95%B0%E6%8D%AE%E5%BA%93%E8%87%AA%E5%8A%A8%E5%8C%96%E6%A8%A1%E5%BC%8F%E8%AE%BE%E8%AE%A1"><span class="nav-text">关系型数据库自动化模式设计</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#cost-model"><span class="nav-text">cost model</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%8B%AC%E7%AB%8B%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B"><span class="nav-text">独立代价模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%98%E5%8C%96%E5%99%A8%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B"><span class="nav-text">优化器代价模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AD%A6%E4%B9%A0%E5%9E%8B%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B"><span class="nav-text">学习型代价模型</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#search-strategy"><span class="nav-text">search strategy</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B2%BE%E7%A1%AE%E6%96%B9%E6%B3%95"><span class="nav-text">精确方法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%91%E4%BC%BC%E6%96%B9%E6%B3%95"><span class="nav-text">近似方法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%89%A9%E7%90%86%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%B3%95%E6%A6%82%E8%BF%B0"><span class="nav-text">物理数据库设计方法概述</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%89%8D-AutoAdmin-%E6%97%B6%E4%BB%A3"><span class="nav-text">前 AutoAdmin 时代</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#AutoAdmin-%E5%BC%80%E5%90%AF%E7%9A%84%E5%B7%A5%E4%B8%9A%E5%8C%96%E9%9D%A9%E5%91%BD"><span class="nav-text">AutoAdmin 开启的工业化革命</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#AutoAdmin-%E4%B9%8B%E5%90%8E%E8%87%B3%E4%BB%8A"><span class="nav-text">AutoAdmin 之后至今</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#nosql%E8%87%AA%E5%8A%A8%E5%8C%96%E6%A8%A1%E5%BC%8F%E8%AE%BE%E8%AE%A1"><span class="nav-text">nosql自动化模式设计</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#nosql%E7%9A%84%E5%88%86%E7%B1%BB"><span class="nav-text">nosql的分类</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%A1%A1%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E6%A8%A1%E5%BC%8F%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%B3%95"><span class="nav-text">衡量数据库模式设计方法</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B7%A5%E4%BD%9C%E8%B4%9F%E8%BD%BD%E7%B1%BB%E5%9E%8B"><span class="nav-text">工作负载类型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B0%83%E4%BC%98%E6%96%B9%E5%BC%8F"><span class="nav-text">调优方式</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%9C%AA%E6%9D%A5%E7%9A%84%E5%9B%9B%E5%A4%A7%E9%BB%84%E9%87%91%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91"><span class="nav-text">未来的四大黄金研究方向</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2025</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-terminal" style="color: #38BDF8"></i>&nbsp;&nbsp;<a href="/">kjore</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 50 篇文章
+                    </span>
+                    
+                        <span>
+                            共 178.6k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/mathjax-init.js" defer></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/theme-enhancements.js" defer></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script src="/js/build/libs/mermaid.min.js"></script>
+
+    
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>

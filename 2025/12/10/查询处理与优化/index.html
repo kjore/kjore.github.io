@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kjore">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kjore.github.io/2025/12/10/查询处理与优化/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:type" content="article">
+<meta property="og:title" content="查询处理与优化">
+<meta property="og:url" content="https://kjore.github.io/2025/12/10/%E6%9F%A5%E8%AF%A2%E5%A4%84%E7%90%86%E4%B8%8E%E4%BC%98%E5%8C%96/index.html">
+<meta property="og:site_name" content="kjore&#39;s blog">
+<meta property="og:description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kjore.github.io/img/head.png">
+<meta property="article:published_time" content="2025-12-10T09:22:03.000Z">
+<meta property="article:modified_time" content="2026-03-22T11:34:32.000Z">
+<meta property="article:author" content="kjore">
+<meta property="article:tag" content="笔记">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kjore.github.io/img/head.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/head.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/head.png">
+    <meta name="theme-color" content="#38BDF8">
+    <link rel="shortcut icon" href="/img/head.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            查询处理与优化 | kjore&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>(function(){var k='REDEFINE-THEME-STATUS';if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify({isDark:true}));document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';if(document.body){document.body.classList.add('dark-mode');document.body.classList.remove('light-mode');}}})();</script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kjore.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.75,"image_border_radius":"12px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":true,"family":"JetBrains Mono","url":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-dark.webp","skip_dirs":[]}},"colors":{"primary":"#38BDF8","secondary":null,"default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":true,"family":"Noto Sans SC","url":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1040px","sidebar_width":"220px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/head.png","description":"kjore 的技术博客 — AI/LLM、数据库与计算机系统学习笔记"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"kjore's blog","subtitle":{"text":["路虽远，行则将至","事虽难，不做不成","AI · Database · Systems"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":90,"backing_speed":60,"starting_delay":400,"backing_delay":1800,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#f1f5f9"},"text_style":{"title_size":"3rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/kjore"},{"icon":"fa-brands fa-zhihu","url":"https://www.zhihu.com/people/19-30-31-12"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#0b0e14","right":"#0b0e14","transparency":75},"width":{"home":"1200px","pages":"1040px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"专注 AI / LLM、数据库与计算机系统学习笔记","show_on_mobile":true,"links":{"归档":{"path":"/archives","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories","icon":"fa-regular fa-folder"},"标签":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":4}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-terminal\" style=\"color: #38BDF8\"></i>","start":"2025/10/21 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2025/10/21 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="kjore's blog" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/head.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                kjore&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                        >
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/link"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/link"
+                        >
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">50</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">查询处理与优化</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/head.png">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kjore</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2025-12-10 17:22:03</span>
+        <span class="mobile">2025-12-10 17:22:03</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-03-22 19:34:32</span>
+            <span class="mobile">2026-03-22 19:34:32</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>3.5k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>13 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h1 id="数据库查询处理-Query-Processing"><a href="#数据库查询处理-Query-Processing" class="headerlink" title="数据库查询处理 (Query Processing)"></a>数据库查询处理 (Query Processing)</h1><h3 id="1-核心概念与流程-Overview"><a href="#1-核心概念与流程-Overview" class="headerlink" title="1. 核心概念与流程 (Overview)"></a>1. 核心概念与流程 (Overview)</h3><p>查询处理的目标是将用户的高级语言（如 SQL）转换成数据库系统能够执行的低级指令，并寻找最高效的执行方式。</p>
+<ul>
+<li><strong>三个关键步骤</strong> :<ol>
+<li><strong>Parsing and translation (解析与翻译):</strong> 检查语法，将查询转换成关系代数表达式。</li>
+<li><strong>Optimization (优化):</strong> 这是最关键的一步。同一个查询可以有多种执行计划（Plan），优化器负责估算各种计划的代价，找出成本最低的一个。</li>
+<li><strong>Evaluation (执行):</strong> 查询执行引擎根据优化后的计划，一步步执行并返回结果。</li>
+</ol>
+</li>
+</ul>
+<h3 id="2-代价估算指标-Measures-of-Query-Costs"><a href="#2-代价估算指标-Measures-of-Query-Costs" class="headerlink" title="2. 代价估算指标 (Measures of Query Costs)"></a>2. 代价估算指标 (Measures of Query Costs)</h3><p>数据库主要关注<strong>磁盘 I&#x2F;O</strong>，因为它是最慢的环节。我们通常忽略 CPU 开销，主要计算磁盘访问的次数。</p>
+<ul>
+<li><p><strong>基本符号</strong>:</p>
+<ul>
+<li>$b$: 需要传输的数据块 (block) 数量。</li>
+<li>$S$: 寻道 (seek) 次数。</li>
+<li>$t_T$: 传输一个 block 的时间 (Transfer time)。</li>
+<li>$t_S$: 一次寻道的时间 (Seek time)。</li>
+</ul>
+</li>
+<li><p><strong>总代价公式:</strong></p>
+</li>
+</ul>
+<div class="mathjax-display">
+$$<br>
+st = b \times t_T + S \times t_S<br>
+$$
+</div>
+<pre><code>*(意思是：总时间 = 搬运数据的时间 + 找数据位置的时间)*
+</code></pre>
+<hr>
+<h3 id="3-选择操作-Selection-Operation"><a href="#3-选择操作-Selection-Operation" class="headerlink" title="3. 选择操作 (Selection Operation)"></a>3. 选择操作 (Selection Operation)</h3><p>如何在表中找到满足条件（例如 <code>salary &lt; 2500</code>）的行？主要有<strong>线性扫描</strong>和<strong>索引扫描</strong>两种方式。</p>
+<h4 id="A-线性扫描-Linear-Scan-A1"><a href="#A-线性扫描-Linear-Scan-A1" class="headerlink" title="A. 线性扫描 (Linear Scan &#x2F; A1)"></a>A. 线性扫描 (Linear Scan &#x2F; A1)</h4><ul>
+<li><strong>适用场景:</strong> 没有任何索引，或者是堆文件 。</li>
+<li><strong>代价:</strong><ul>
+<li>最坏情况（扫描全表）: $t_S + b_r \times t_T$ 。</li>
+<li>平均情况（<strong>等值查找</strong>且结果唯一）: $t_S + (b_r / 2) \times t_T$ 。</li>
+</ul>
+</li>
+</ul>
+<h4 id="B-二分查找（A2-binary-search"><a href="#B-二分查找（A2-binary-search" class="headerlink" title="B.二分查找（A2&#x2F;binary search)"></a>B.二分查找（A2&#x2F;binary search)</h4><p>数据文件有序，在排序域做等值查询</p>
+<h4 id="C-索引扫描-Index-Scan"><a href="#C-索引扫描-Index-Scan" class="headerlink" title="C. 索引扫描 (Index Scan)"></a>C. 索引扫描 (Index Scan)</h4><p>利用索引（如 B+ 树）跳着找数据。代价取决于索引类型（聚集&#x2F;非聚集）和查询类型（等值&#x2F;范围）。假设 B+ 树高度为 $h_i$。</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>场景</th>
+<th>关键点</th>
+<th>代价估算 (Cost)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A2</strong></td>
+<td><strong>聚集索引 + 等值</strong> (主键)</td>
+<td>数据按顺序存，找到索引直接取数据</td>
+<td>$(h_i + 1) \times (t_T + t_S)$</td>
+</tr>
+<tr>
+<td><strong>A3</strong></td>
+<td><strong>聚集索引 + 等值</strong> (非主键)</td>
+<td>可能会有多个匹配项，但它们物理上存储在一起</td>
+<td>$h_i(t_T + t_S) + t_S + t_T \times b$ (b是匹配块数)</td>
+</tr>
+<tr>
+<td><strong>A4</strong></td>
+<td><strong>辅助索引 + 等值</strong></td>
+<td><strong>坑点:</strong> 匹配的记录可能散落在磁盘各处，每读一条记录可能都要重新寻道</td>
+<td>$(h_i + n) \times (t_T + t_S)$ ($n$是匹配记录数)</td>
+</tr>
+<tr>
+<td><strong>A5</strong></td>
+<td><strong>聚集索引 + 范围</strong> ($A > v$)</td>
+<td>找到第一个值，然后顺着物理顺序往下读</td>
+<td>类似 A3，很高效</td>
+</tr>
+<tr>
+<td><strong>A6</strong></td>
+<td><strong>辅助索引 + 范围</strong></td>
+<td>同样因为物理存储不连续，如果$n$ 很大，性能极差，甚至不如全表扫描</td>
+<td>$(h_i + n) \times (t_T + t_S)$</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>🧠 重点提示:</strong> 对于辅助索引（Secondary Index），如果查询结果很多（$n$ 很大），使用索引可能比全表扫描还慢，因为随机 I&#x2F;O (Seek) 太多了！</p>
+</blockquote>
+<h4 id="D-复杂选择-Complex-Selections-不清楚"><a href="#D-复杂选择-Complex-Selections-不清楚" class="headerlink" title="D. 复杂选择 (Complex Selections 不清楚)"></a>D. 复杂选择 (Complex Selections 不清楚)</h4><h5 id="第一类：处理-AND-Conjunction"><a href="#第一类：处理-AND-Conjunction" class="headerlink" title="第一类：处理 AND (Conjunction)"></a>第一类：处理 AND (Conjunction)</h5><p>场景：<code>WHERE age = 20 AND dept = &#39;CS&#39;</code>。我们需要同时满足这两个条件的记录。</p>
+<h6 id="A7-单索引过滤-Conjunctive-selection-using-one-index"><a href="#A7-单索引过滤-Conjunctive-selection-using-one-index" class="headerlink" title="A7: 单索引过滤 (Conjunctive selection using one index)"></a><strong>A7: 单索引过滤 (Conjunctive selection using one index)</strong></h6><ul>
+<li><p><strong>核心逻辑：</strong> “擒贼先擒王”。</p>
+</li>
+<li><p><strong>怎么做：</strong></p>
+<ol>
+<li><strong>在所有条件中，挑出一个</strong> <strong>代价最小</strong> （选择性最好、有索引）的条件。</li>
+<li><strong>利用这个条件对应的索引，先把这一批候选记录从磁盘读进内存</strong>。</li>
+<li>对于剩下的条件，直接在内存里对刚才读进来的记录进行测试过滤。</li>
+</ol>
+</li>
+</ul>
+<h6 id="A8-组合索引-Conjunctive-selection-using-composite-index"><a href="#A8-组合索引-Conjunctive-selection-using-composite-index" class="headerlink" title="A8: 组合索引 (Conjunctive selection using composite index)"></a><strong>A8: 组合索引 (Conjunctive selection using composite index)</strong></h6><ul>
+<li><strong>核心逻辑：</strong> “一步到位”。</li>
+<li><strong>怎么做：</strong><ul>
+<li><strong>如果数据库里正好有一个包含多个字段的</strong> <strong>组合索引</strong> （Composite Index，比如建立在(ID,dept_name) 上的索引），那就直接用这个索引查。</li>
+<li>这种方式通常最快，因为索引直接覆盖了查询条件，不需要回表或者做额外的内存过滤。</li>
+</ul>
+</li>
+</ul>
+<h6 id="A9-标识符交集-Intersection-of-Identifiers"><a href="#A9-标识符交集-Intersection-of-Identifiers" class="headerlink" title="A9: 标识符交集 (Intersection of Identifiers)"></a><strong>A9: 标识符交集 (Intersection of Identifiers)</strong></h6><ul>
+<li><strong>核心逻辑：</strong> “多管齐下，先求交集”。</li>
+<li><strong>怎么做：</strong><ol>
+<li>如果每个条件都有索引，那就分别去查这些索引 。</li>
+<li><strong>注意！这一步</strong> <strong>不读数据</strong> <strong>，只拿</strong> <strong>指针</strong> <strong>（Record Pointers&#x2F;Identifiers，也就是数据的地址）</strong>。</li>
+<li><strong>在内存里把这几组指针求交集 (Intersection)</strong>。</li>
+<li>最后，只去取那些“在交集里”的指针对应的实际数据 。</li>
+</ol>
+</li>
+<li><strong>优点：</strong> 避免了读取那些只满足一个条件但不满足另一个条件的无效数据块，节省了 I&#x2F;O。</li>
+</ul>
+<hr>
+<h5 id="第二类：处理-OR-Disjunction"><a href="#第二类：处理-OR-Disjunction" class="headerlink" title="第二类：处理 OR (Disjunction)"></a>第二类：处理 OR (Disjunction)</h5><p>场景：<code>WHERE age = 20 OR dept = &#39;CS&#39;</code>。只要满足其中一个条件就行。</p>
+<h6 id="A10-标识符并集-Union-of-Identifiers"><a href="#A10-标识符并集-Union-of-Identifiers" class="headerlink" title="A10: 标识符并集 (Union of Identifiers)"></a><strong>A10: 标识符并集 (Union of Identifiers)</strong></h6><ul>
+<li><strong>核心逻辑：</strong> “各自为战，汇总再去重”。</li>
+<li><strong>怎么做：</strong><ol>
+<li><strong>分别利用各个条件的索引，查出满足条件的记录</strong>指针集合 。</li>
+<li><strong>在内存里对这些集合求</strong>并集 (Union)。</li>
+<li>**根据并集里的指针去磁盘取数据 。</li>
+</ol>
+</li>
+<li><strong>关键限制：</strong><ul>
+<li><strong>只有当所有参与 OR 的条件都有索引时，这个算法才适用</strong>^13^。</li>
+<li><strong>如果其中哪怕有一个条件没有索引（比如age</strong>有索引，但在dept上没索引），数据库通常只能放弃这一招，被迫去做<strong>全表扫描 (Linear Scan)</strong>。因为没有索引的那个条件可能藏在表的任何角落，不扫全表就找不全。</li>
+</ul>
+</li>
+</ul>
+<h3 id="4-排序-Sorting"><a href="#4-排序-Sorting" class="headerlink" title="4. 排序 (Sorting)"></a>4. 排序 (Sorting)</h3><p>当内存放不下整个表时，需要进行<strong>外部归并排序 (External Sort-Merge)</strong>。</p>
+<ul>
+<li><strong>过程:</strong><ol>
+<li><strong>分段排序 (Create runs):</strong> 读入一部分数据到内存，排好序，写回磁盘。</li>
+<li><strong>归并 (Merge runs):</strong> 将排好序的片段（Runs）逐步合并成一个大的有序文件。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h3 id="5-连接操作-Join-Operation-✨-核心考点"><a href="#5-连接操作-Join-Operation-✨-核心考点" class="headerlink" title="5. 连接操作 (Join Operation) ✨ 核心考点"></a>5. 连接操作 (Join Operation) ✨ 核心考点</h3><p>连接（Join）通常是最耗时的操作。</p>
+<h4 id="A-嵌套循环连接-Nested-Loop-Join"><a href="#A-嵌套循环连接-Nested-Loop-Join" class="headerlink" title="A. 嵌套循环连接 (Nested-Loop Join)"></a>A. 嵌套循环连接 (Nested-Loop Join)</h4><ul>
+<li><strong>逻辑:</strong> 两层 <code>for</code> 循环。外层表每一行，都去内层表扫描一遍。</li>
+<li><strong>代价:</strong> 极高。最坏情况下（内存只能放一个 block），需要 $n_r \times b_s + b_r$ 次传输。</li>
+<li><strong>优化:</strong> <strong>Block Nested-Loop</strong> (一次处理一块，减少 I&#x2F;O)；总是把<strong>小表</strong>作为外层表。</li>
+</ul>
+<h4 id="B-索引嵌套循环连接-Indexed-Nested-Loop-Join"><a href="#B-索引嵌套循环连接-Indexed-Nested-Loop-Join" class="headerlink" title="B. 索引嵌套循环连接 (Indexed Nested-Loop Join)"></a>B. 索引嵌套循环连接 (Indexed Nested-Loop Join)</h4><ul>
+<li><strong>逻辑:</strong> 外层表循环，内层表利用<strong>索引</strong>查找，不需要全表扫描内层表。</li>
+<li><strong>代价:</strong> $b_r(t_T + t_S) + n_r \times c$ ($c$ 是单次索引查找的代价)。</li>
+<li><strong>适用:</strong> 内层表有索引时非常快。</li>
+</ul>
+<h4 id="C-归并连接-Merge-Join"><a href="#C-归并连接-Merge-Join" class="headerlink" title="C. 归并连接 (Merge-Join)"></a>C. 归并连接 (Merge-Join)</h4><ul>
+<li><strong>前提:</strong> 两个表都必须在连接字段上<strong>排好序</strong>。</li>
+<li><strong>逻辑:</strong> 两个指针对齐扫描，类似归并排序的合并步骤。</li>
+<li><strong>代价:</strong> 非常低，每个 block 只读一次。$b_r + b_s$ 次传输。</li>
+<li><strong>限制:</strong> 只能用于等值连接 (Equi-joins)。</li>
+</ul>
+<h4 id="D-哈希连接-Hash-Join"><a href="#D-哈希连接-Hash-Join" class="headerlink" title="D. 哈希连接 (Hash-Join)"></a>D. 哈希连接 (Hash-Join)</h4><ul>
+<li><strong>逻辑:</strong> 用哈希函数把两个表的数据划分到不同的桶 (Bucket&#x2F;Partition)。只有同一个桶里的数据才可能匹配。</li>
+<li><strong>适用:</strong> 等值连接。</li>
+</ul>
+<hr>
+<h3 id="6-表达式求值-Evaluation-of-Expressions"><a href="#6-表达式求值-Evaluation-of-Expressions" class="headerlink" title="6. 表达式求值 (Evaluation of Expressions)"></a>6. 表达式求值 (Evaluation of Expressions)</h3><p>当一个查询包含多个操作（如先选择，再投影，再连接）时，如何传递数据？</p>
+<ol>
+<li><strong>实体化 (Materialization):</strong><ul>
+<li>把每一步的中间结果都存到磁盘临时表中。</li>
+<li><strong>缺点:</strong> 慢，需要大量的磁盘写操作。</li>
+</ul>
+</li>
+<li><strong>流水线 (Pipelining):</strong><ul>
+<li>像工厂流水线一样，上一步产生一个元组（Tuple），立刻传给下一步处理，不写磁盘。</li>
+<li><strong>优点:</strong> 高效，无需临时文件，不仅省空间还省时间。</li>
+</ul>
+</li>
+</ol>
+<p>好的，没问题。这份笔记将完全按照“辅导书”的硬核风格编写，剥离废话，通过<strong>逻辑结构</strong>、<strong>核心公式</strong>和<strong>算法步骤</strong>来拆解《数据库系统原理》第16章“查询优化”的核心考点。</p>
+<hr>
+<h1 id="📚-数据库系统原理核心笔记：查询优化-Query-Optimization"><a href="#📚-数据库系统原理核心笔记：查询优化-Query-Optimization" class="headerlink" title="📚 数据库系统原理核心笔记：查询优化 (Query Optimization)"></a>📚 数据库系统原理核心笔记：查询优化 (Query Optimization)</h1><h2 id="查询优化概述-Overview"><a href="#查询优化概述-Overview" class="headerlink" title="查询优化概述 (Overview)"></a>查询优化概述 (Overview)</h2><p>查询优化的核心目标是为给定的 SQL 查询找到执行成本（Cost）最低的执行计划。</p>
+<h3 id="1-1-优化流程-Procedure"><a href="#1-1-优化流程-Procedure" class="headerlink" title="1.1 优化流程 (Procedure)"></a>1.1 优化流程 (Procedure)</h3><p>查询优化通常分为三个核心步骤：</p>
+<ol>
+<li><strong>查询重写 (Query Rewriting):</strong> 利用关系代数的<strong>等价规则 (Equivalence Rules)</strong>，将初始的关系代数表达式转换为逻辑上等价但效率更高的形式（生成等价查询树）。</li>
+<li><strong>计划生成 (Plan Generation):</strong> 为逻辑查询树中的每个操作（如连接、选择）标注具体的<strong>实现算法</strong>（如 Hash Join, Index Scan），并决定是采用流水线 (Pipelining) 还是物化 (Materialization) 策略，生成候选执行计划。</li>
+<li><strong>代价评估与选择 (Cost Estimation &amp; Selection):</strong> 基于统计信息估算每个计划的执行代价，选择最优或次优计划。</li>
+</ol>
+<h3 id="1-2-为什么需要优化？"><a href="#1-2-为什么需要优化？" class="headerlink" title="1.2 为什么需要优化？"></a>1.2 为什么需要优化？</h3><p>同一个 SQL 语句可以对应多种等价的关系代数表达式，其执行效率差异巨大。</p>
+<ul>
+<li><strong>案例：</strong> $\sigma_{r.A=s.A}(r \times s)$ （先做笛卡尔积再筛选）的效率远低于 $r \bowtie s$ （直接连接）。</li>
+<li><strong>差异量级：</strong> 优化前后的代价差异可能达到秒级 vs 天级 。</li>
+</ul>
+<hr>
+<h2 id="查询重写与等价规则-Equivalence-Rules"><a href="#查询重写与等价规则-Equivalence-Rules" class="headerlink" title="查询重写与等价规则 (Equivalence Rules)"></a>查询重写与等价规则 (Equivalence Rules)</h2><p>这是基于<strong>启发式规则 (Heuristics)</strong> 进行优化的理论基础。如果两个关系代数表达式在任何合法的数据库实例上产生相同的结果集，则称它们是等价的。</p>
+<h3 id="2-1-核心等价规则-Key-Rules"><a href="#2-1-核心等价规则-Key-Rules" class="headerlink" title="2.1 核心等价规则 (Key Rules)"></a>2.1 核心等价规则 (Key Rules)</h3><ol>
+<li><p><strong>选择操作 (Selection):</strong></p>
+<ul>
+<li><strong>串接律 (Cascade):</strong> $\sigma_{\theta_1 \land \theta_2}(E) = \sigma_{\theta_1}(\sigma_{\theta_2}(E))$。这意味着可以将复杂的 AND 条件拆分为多个简单的选择。</li>
+<li><strong>交换律 (Commutativity):</strong> $\sigma_{\theta_1}(\sigma_{\theta_2}(E)) = \sigma_{\theta_2}(\sigma_{\theta_1}(E))$。这允许调整过滤条件的顺序，先执行过滤性强的条件。</li>
+</ul>
+</li>
+<li><p><strong>投影操作 (Projection):</strong></p>
+<ul>
+<li><strong>串接律:</strong> $\Pi_{L_1}(\Pi_{L_2}(…(\Pi_{L_n}(E))…)) = \Pi_{L_1}(E)$，其中 $L_1 \subseteq L_2$。只保留最后需要的列。</li>
+</ul>
+</li>
+<li><p><strong>连接操作 (Join) —— 重点:</strong></p>
+<ul>
+<li><strong>交换律:</strong> $E_1 \bowtie E_2 = E_2 \bowtie E_1$。</li>
+<li><strong>结合律:</strong> $(E_1 \bowtie E_2) \bowtie E_3 = E_1 \bowtie (E_2 \bowtie E_3)$。这构成了<strong>连接顺序选择 (Join Ordering)</strong> 的基础。</li>
+<li><strong>小技巧:</strong> 通常将较小的关系作为连接操作的左操作数（Outer Relation）以降低代价。</li>
+</ul>
+</li>
+<li><p><strong>选择下移 (Pushing Selection) —— 核心优化手段:</strong></p>
+<ul>
+<li><strong>Rule 7a:</strong> 如果选择条件 $\theta_0$ 只涉及 $E_1$ 的属性，则 $\sigma_{\theta_0}(E_1 \bowtie E_2) = (\sigma_{\theta_0}(E_1)) \bowtie E_2$。</li>
+<li><strong>Rule 7b:</strong> 如果条件可以拆分，应分别下推到对应的子表达式中：$\sigma_{\theta_1 \land \theta_2}(E_1 \bowtie E_2) = (\sigma_{\theta_1}(E_1)) \bowtie (\sigma_{\theta_2}(E_2))$。</li>
+<li><strong>目的:</strong> 尽早过滤数据，减小参与连接的元组数量。</li>
+</ul>
+</li>
+<li><p><strong>投影下移 (Pushing Projection):</strong></p>
+<ul>
+<li><strong>Rule 8:</strong> 将投影操作尽可能下移到连接之前，仅保留后续操作需要的属性（连接属性 + 最终结果属性），以减少中间结果的宽度（元组大小）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-2-启发式优化算法的-6-个步骤-Heuristic-Optimization-Steps"><a href="#2-2-启发式优化算法的-6-个步骤-Heuristic-Optimization-Steps" class="headerlink" title="2.2 启发式优化算法的 6 个步骤 (Heuristic Optimization Steps)"></a>2.2 启发式优化算法的 6 个步骤 (Heuristic Optimization Steps)</h3><p>这是一套标准的处理流程，用于将初始查询树转换为优化后的查询树：</p>
+<ol>
+<li><strong>分解选择:</strong> 利用 Rule 1 将连接条件（Conjunctive Selection）分解为单个选择操作序列。</li>
+<li><strong>下移选择:</strong> 利用 Rule 2, 7a, 7b, 11，将选择操作尽可能移动到查询树的叶端。</li>
+<li><strong>重排叶节点:</strong> 利用 Rule 6 (结合律&#x2F;交换律) 调整叶节点顺序，让<strong>限制性最强 (Most Restrictive)</strong> 的选择操作最先执行。</li>
+<li><strong>替换笛卡尔积:</strong> 利用 Rule 4a，将相邻的“笛卡尔积 + 选择”合并为“连接”操作 ($\bowtie$)。</li>
+<li><strong>下移投影:</strong> 利用 Rule 3, 8a, 8b, 12，将投影操作下移，甚至在每一层都增加投影，尽早丢弃无用属性。</li>
+<li><strong>识别流水线:</strong> 将查询树分解，识别可以流水线执行的子树。</li>
+</ol>
+<hr>
+<h2 id="统计信息与基数-代价估计-Statistics-Cost-Estimation"><a href="#统计信息与基数-代价估计-Statistics-Cost-Estimation" class="headerlink" title="统计信息与基数&#x2F;代价估计 (Statistics &amp; Cost Estimation)"></a>统计信息与基数&#x2F;代价估计 (Statistics &amp; Cost Estimation)</h2><p>代价估算 (Cost Estimation) 是基于数据库目录 (Catalog) 中的统计信息来进行的。</p>
+<h3 id="3-1-关键统计指标-Catalog-Information"><a href="#3-1-关键统计指标-Catalog-Information" class="headerlink" title="3.1 关键统计指标 (Catalog Information)"></a>3.1 关键统计指标 (Catalog Information)</h3><ul>
+<li>$n_r$: 关系 $r$ 的元组总数。</li>
+<li>$b_r$: 关系 $r$ 占用的磁盘块数。</li>
+<li>$l_r$: $r$ 中每个元组的平均字节大小。</li>
+<li>$f_r$: 块因子，即一个磁盘块能容纳的元组数 ($b_r = \lceil n_r / f_r \rceil$)。</li>
+<li>$V(A, r)$: 属性 $A$ 在关系 $r$ 中的<strong>不同值个数 (Distinct Values)</strong>。</li>
+</ul>
+<h3 id="3-2-结果大小估算公式-Size-Estimation-Formulas"><a href="#3-2-结果大小估算公式-Size-Estimation-Formulas" class="headerlink" title="3.2 结果大小估算公式 (Size Estimation Formulas)"></a>3.2 结果大小估算公式 (Size Estimation Formulas)</h3><p>准确估算中间结果的大小 (Cardinality) 是计算代价的前提。</p>
+<p><strong>1. 选择操作 ($\sigma$):</strong></p>
+<ul>
+<li><strong>等值查询 ($A=a$):</strong> 假设数据均匀分布，结果行数为 $n_r / V(A, r)$。</li>
+<li><strong>主键等值 ($ID=key$):</strong> 结果行数为 1。</li>
+<li><strong>范围查询 ($A \le v$):</strong> 利用最大最小值进行线性插值：$n_r \cdot \frac{v - min(A,r)}{max(A,r) - min(A,r)}$。</li>
+<li><strong>复杂条件 (Conjunction):</strong> 假设条件独立，$\sigma_{\theta_1 \land \theta_2}® = n_r \cdot \frac{S_1}{n_r} \cdot \frac{S_2}{n_r}$。</li>
+</ul>
+<p><strong>2. 连接操作 ($r \bowtie s$):</strong></p>
+<ul>
+<li><strong>外键连接:</strong> 如果 $r$ 与 $s$ 的连接基于 $s$ 的外键（指向 $r$ 的主键），则结果大小严格等于 $s$ 的大小 ($n_s$)。</li>
+<li><strong>一般连接:</strong> 如果两个表的连接属性都不是主键，估算公式取较小值：</li>
+</ul>
+<div class="mathjax-display">
+$$<br>
+ze = \min \left( \frac{n_r \cdot n_s}{V(A, r)}, \frac{n_r \cdot n_s}{V(A, s)} \right)<br>
+$$
+</div>
+<hr>
+<h2 id="优化方法与策略-Optimization-Approaches"><a href="#优化方法与策略-Optimization-Approaches" class="headerlink" title="优化方法与策略 (Optimization Approaches)"></a>优化方法与策略 (Optimization Approaches)</h2><h3 id="4-1-基于代价的优化-Cost-Based-Optimization-CBO"><a href="#4-1-基于代价的优化-Cost-Based-Optimization-CBO" class="headerlink" title="4.1 基于代价的优化 (Cost-Based Optimization - CBO)"></a>4.1 基于代价的优化 (Cost-Based Optimization - CBO)</h3><ul>
+<li><strong>原理:</strong> 枚举所有可能的执行计划，计算每个计划的代价，选择最小者。</li>
+<li><strong>连接顺序 (Join Ordering):</strong> 连接操作的顺序对代价影响巨大。对于 $N$ 个表的连接，存在 $(2(N-1))!/(N-1)!$ 种顺序，搜索空间极大。</li>
+<li><strong>解决方法:</strong> 采用<strong>动态规划 (Dynamic Programming)</strong> 算法，类似于矩阵连乘问题。对于子集 ${r_1, r_2, …, r_n}$ 的最优连接顺序只需计算一次并存储。</li>
+</ul>
+<h3 id="4-2-启发式优化-Heuristic-Optimization"><a href="#4-2-启发式优化-Heuristic-Optimization" class="headerlink" title="4.2 启发式优化 (Heuristic Optimization)"></a>4.2 启发式优化 (Heuristic Optimization)</h3><ul>
+<li><strong>原理:</strong> 基于经验规则（如“尽早过滤”）直接修剪查询树，而不计算所有可能的代价。</li>
+<li><strong>适用性:</strong> 现代优化器通常结合使用 CBO 和启发式方法。先用启发式规则重写查询（如视图展开、条件化简），再用 CBO 选择具体的物理计划。</li>
+</ul>
+<h3 id="4-3-新兴技术-AI4DB"><a href="#4-3-新兴技术-AI4DB" class="headerlink" title="4.3 新兴技术 (AI4DB)"></a>4.3 新兴技术 (AI4DB)</h3><ul>
+<li>利用机器学习（如强化学习 RL）来解决传统基数估计（Cardinality Estimation）不准的问题。</li>
+<li>利用 AI 自动枚举和选择连接顺序，甚至实现端到端的查询优化。</li>
+</ul>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 查询处理与优化</li>
+        <li><strong>作者:</strong> kjore</li>
+        <li><strong>创建于
+                :</strong> 2025-12-10 17:22:03</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-03-22 19:34:32
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kjore.github.io/2025/12/10/查询处理与优化/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E7%AC%94%E8%AE%B0/">#笔记</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="prev" rel="prev" href="/2025/12/29/%E7%AE%97%E6%B3%95%E5%88%86%E6%9E%90%E4%B8%8E%E8%AE%BE%E8%AE%A1/">
+					<span class="left arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-left"></i>
+					</span>
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">算法分析与设计</span>
+						<span class="post-nav-item">上一篇</span>
+					</span>
+				</a>
+			</div>
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2025/12/10/%E7%B4%A2%E5%BC%95/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">物理存储结构与索引</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "top";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kjore/kjore.github.io",
+                    "data-repo-id": "R_kgDOQFKzDQ",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOQFKzDc4DOUdU",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">查询处理与优化</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%9F%A5%E8%AF%A2%E5%A4%84%E7%90%86-Query-Processing"><span class="nav-text">数据库查询处理 (Query Processing)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%B5%81%E7%A8%8B-Overview"><span class="nav-text">1. 核心概念与流程 (Overview)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E4%BB%A3%E4%BB%B7%E4%BC%B0%E7%AE%97%E6%8C%87%E6%A0%87-Measures-of-Query-Costs"><span class="nav-text">2. 代价估算指标 (Measures of Query Costs)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E9%80%89%E6%8B%A9%E6%93%8D%E4%BD%9C-Selection-Operation"><span class="nav-text">3. 选择操作 (Selection Operation)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E6%8E%92%E5%BA%8F-Sorting"><span class="nav-text">4. 排序 (Sorting)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E8%BF%9E%E6%8E%A5%E6%93%8D%E4%BD%9C-Join-Operation-%E2%9C%A8-%E6%A0%B8%E5%BF%83%E8%80%83%E7%82%B9"><span class="nav-text">5. 连接操作 (Join Operation) ✨ 核心考点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC-Evaluation-of-Expressions"><span class="nav-text">6. 表达式求值 (Evaluation of Expressions)</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%F0%9F%93%9A-%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B3%BB%E7%BB%9F%E5%8E%9F%E7%90%86%E6%A0%B8%E5%BF%83%E7%AC%94%E8%AE%B0%EF%BC%9A%E6%9F%A5%E8%AF%A2%E4%BC%98%E5%8C%96-Query-Optimization"><span class="nav-text">📚 数据库系统原理核心笔记：查询优化 (Query Optimization)</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E4%BC%98%E5%8C%96%E6%A6%82%E8%BF%B0-Overview"><span class="nav-text">查询优化概述 (Overview)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E4%BC%98%E5%8C%96%E6%B5%81%E7%A8%8B-Procedure"><span class="nav-text">1.1 优化流程 (Procedure)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E4%BC%98%E5%8C%96%EF%BC%9F"><span class="nav-text">1.2 为什么需要优化？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9F%A5%E8%AF%A2%E9%87%8D%E5%86%99%E4%B8%8E%E7%AD%89%E4%BB%B7%E8%A7%84%E5%88%99-Equivalence-Rules"><span class="nav-text">查询重写与等价规则 (Equivalence Rules)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E6%A0%B8%E5%BF%83%E7%AD%89%E4%BB%B7%E8%A7%84%E5%88%99-Key-Rules"><span class="nav-text">2.1 核心等价规则 (Key Rules)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E5%90%AF%E5%8F%91%E5%BC%8F%E4%BC%98%E5%8C%96%E7%AE%97%E6%B3%95%E7%9A%84-6-%E4%B8%AA%E6%AD%A5%E9%AA%A4-Heuristic-Optimization-Steps"><span class="nav-text">2.2 启发式优化算法的 6 个步骤 (Heuristic Optimization Steps)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF%E4%B8%8E%E5%9F%BA%E6%95%B0-%E4%BB%A3%E4%BB%B7%E4%BC%B0%E8%AE%A1-Statistics-Cost-Estimation"><span class="nav-text">统计信息与基数&#x2F;代价估计 (Statistics &amp; Cost Estimation)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E5%85%B3%E9%94%AE%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87-Catalog-Information"><span class="nav-text">3.1 关键统计指标 (Catalog Information)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E7%BB%93%E6%9E%9C%E5%A4%A7%E5%B0%8F%E4%BC%B0%E7%AE%97%E5%85%AC%E5%BC%8F-Size-Estimation-Formulas"><span class="nav-text">3.2 结果大小估算公式 (Size Estimation Formulas)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BC%98%E5%8C%96%E6%96%B9%E6%B3%95%E4%B8%8E%E7%AD%96%E7%95%A5-Optimization-Approaches"><span class="nav-text">优化方法与策略 (Optimization Approaches)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E5%9F%BA%E4%BA%8E%E4%BB%A3%E4%BB%B7%E7%9A%84%E4%BC%98%E5%8C%96-Cost-Based-Optimization-CBO"><span class="nav-text">4.1 基于代价的优化 (Cost-Based Optimization - CBO)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E5%90%AF%E5%8F%91%E5%BC%8F%E4%BC%98%E5%8C%96-Heuristic-Optimization"><span class="nav-text">4.2 启发式优化 (Heuristic Optimization)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E6%96%B0%E5%85%B4%E6%8A%80%E6%9C%AF-AI4DB"><span class="nav-text">4.3 新兴技术 (AI4DB)</span></a></li></ol></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2025</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-terminal" style="color: #38BDF8"></i>&nbsp;&nbsp;<a href="/">kjore</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 50 篇文章
+                    </span>
+                    
+                        <span>
+                            共 178.6k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/mathjax-init.js" defer></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/theme-enhancements.js" defer></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script src="/js/build/libs/mermaid.min.js"></script>
+
+    
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>
