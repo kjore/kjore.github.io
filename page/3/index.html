@@ -689,9 +689,8 @@
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            当前的调优系统通常利用贝叶斯优化（BO）或强化学习（RL）通过试错来探索空间 。然而，这些方法依然会产生高昂的调优成本，通常需要数百到数千次耗时的迭代才能找到理想配置 。
-难点 1：参数太多。现有方法要么选择固定的参数子集，牺牲了灵活性；要么需要极其消耗资源的大量运行来识别重要参数 。难点 2：搜索空间太大。现有方法大多直接使用 DBMS 供应商提供的...
+                            <p>GPTune 用带双重纠错机制的 LLM 管道将手册、论坛等异构知识清洗为结构化参数视图，再模拟 DBA 做参数降维与值域裁剪，引导贝叶斯优化由粗到细搜索，降低数据库调优成本。</p>
+
                         
                     </div>
 
@@ -763,9 +762,8 @@
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            背景查询优化是数据库的关键任务，需要在海量策略中找到最高效的执行计划 。但传统方法依赖启发式搜索和代价预测，往往因为搜索空间太复杂或性能估计不准，导致选出来的计划不是最优的。下图展示了传统查询优化器“先搜后选”的pipeline:
-Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传统数据库采用动态规划或启发式算法...
+                            <p>LLMOpt用微调大模型分别替代传统查询优化器的候选搜索与代价评估：LLMOpt(G)以文本生成产出计划提示，LLMOpt(S)单次前向推理从候选列表中选出最优索引，缓解“搜不全”与“选不准”。</p>
+
                         
                     </div>
 
@@ -837,8 +835,8 @@ Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传�
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            本文是对《AI-Driven autonomous database management: Self-tuning, predictive query optimization, and intelligent indexing in enterprise it environments》这篇论文的研读总结。该论文详细介绍了AI在自治数据库管理中的基...
+                            <p>综述AI驱动自治数据库管理，聚焦自调优、预测性查询优化与智能索引三大技术，剖析强化学习调参、执行计划预判及动态索引构建，并指出遗留系统整合、黑盒信任与算力开销等落地挑战。</p>
+
                         
                     </div>
 
@@ -910,10 +908,8 @@ Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传�
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            概述现有方法通常需要数百次工作负载重放或依赖海量训练数据，导致调优效率低下或准备成本高昂。此外，这些方法还面临生成无效配置的风险，可能导致性能下降甚至数据库崩溃。
+                            <p>AgentTune 是首个 LLM 驱动的智能体参数调优框架，将调优拆解为负载分析、参数选择、范围剪枝与配置推荐四个智能体，通过树状迭代与质心距离排序，无需海量训练数据即可快速收敛至高性能配置。</p>
 
-调优效率低。基于机器学习（ML）的方法,通常需要数百次迭代才能收敛到理想的配置。每次迭代都涉及在数据库管理系统（DBMS）上执行工作负载（即工作负载重放），导致调优过程可能持续数小时。尽管...
                         
                     </div>
 
@@ -985,17 +981,8 @@ Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传�
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            安装首先需要安装Node.js 22+然后使用npm安装openclaw：
-1npm i -g openclaw@latest
+                            <p>openclaw 安装需 Node.js 22+ 与 npm 全局安装，onboard 快速配置后经 dashboard 启动。笔记梳理了 gateway 未启动致 404、OAuth 认证因代理未开 tun 模式失败等典型问题及排查方法，并给出飞书配置要点。</p>
 
-然后使用以下命令快速配置：
-1openclaw onboard
-
-之后每次使用输入以下命令
-1openclaw dashboard
-
-安装问题一登录网页后显示404，说明gateway没有正确启动，可能是端口被占用或者权限问...
                         
                     </div>
 
@@ -1062,11 +1049,8 @@ Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传�
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            决策树决策树是一种树形结构的分类和回归模型。每个内部节点表示一个属性测试，每个分支表示一个测试结果，每个叶子节点表示一个类别或一个数值预测。决策树通过递归地划分数据集来构建模型，直到满足某个停止条件为止。
-划分选择关键是划分最优属性
-结点的纯度要越来越高，三种度量节点纯度的指标：
-信息增益香农用“信息熵”来描述信源的不确定性信息熵：当前样本集合D中第$...
+                            <p>决策树通过递归划分数据集构建分类回归模型，核心在于划分属性选择。本文详解信息增益、增益率与基尼指数三种纯度度量，并给出缺失值处理策略：按无缺失样本比例折扣信息增益，以权重概率将缺失样本分入各子结点。</p>
+
                         
                     </div>
 
@@ -1133,13 +1117,8 @@ Candidate Searching:对于n个表的查询，会产生$O(n!)$的复杂度，传�
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            环境与准备
-使用conda下载好的flash-atten,cuda和python版本要匹配，安装transformers和datasets库
-下载Qwen2.5-Math-1.5B作为基座模型
-数据集直接使用原项目中的&#x2F;data目录下的几个数据集
+                            <p>基于Qwen2.5-Math-1.5B实现cs336作业五：详解SFT中tokenize_prompt_and_output的错位标签与response_mask构造，以及GRPO的vllm推理、奖励计算、旧概率与微批次训练流程。</p>
 
-sft核心函数tokenize_prompt_and_output12345678910111...
                         
                     </div>
 
@@ -1206,12 +1185,8 @@ sft核心函数tokenize_prompt_and_output12345678910111...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            现有研究表明，提升大模型输出的多样性在一定程度上可以提高模型的准确率。将此思路拓展至Text-to-SQL任务中，可以通过提升模型输出SQL查询的多样性来优化模型性能。本文将综述一些常用的SQL查询多样性与相似性度量方法。
-1. 词法形态该类方法主要关注SQL的文本相似度。
-实现步骤如下：
-1.1 SQL 标准化处理
-格式化与清洗 ：利用 Python...
+                            <p>综述Text-to-SQL中SQL查询多样性与相似性度量方法，涵盖词法形态（标准化占位符、编辑距离、Jaccard）、句法结构（AST特征向量）及核函数排斥压力等度量思路。</p>
+
                         
                     </div>
 
@@ -1278,18 +1253,8 @@ sft核心函数tokenize_prompt_and_output12345678910111...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            这是一份名为 CS336 作业 5 (Alignment)：对齐与推理强化学习 (RL) 的课程作业文档翻译。
-以下是文档内容的详细中文翻译，保持了原文档的结构、代码块占位和专业术语。
+                            <p>基于 Qwen 2.5 Math 1.5B 与 MATH 数据集，从零实现零样本基线、SFT、专家迭代与 GRPO，涵盖 on&#x2F;off-policy 裁剪消融及提示词对比，构建完整推理 RL 训练链路。</p>
 
-[页 1]
-CS336 作业 5 (Alignment)：对齐与推理 RL1. 作业概览
-
-版本：1.0.0
-CS336 教研组
-2025 年春季
-
-在本作业中，通过...
                         
                     </div>
 
@@ -1356,11 +1321,8 @@ CS336 教研组
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            inference概述推理应用场景
-实际应用 (Actual Use) ：这是用户最直观的感受，包括聊天机器人（如 ChatGPT）、代码自动补全（如 Copilot）以及对海量数据的离线批处理。
-模型评估 (Model Evaluation) ：为了衡量模型的性能（例如指令遵循能力），需要运行推理来生成结果并进行打分。
-测试时计算 (Test-tim...
+                            <p>推理因自回归串行特性受限于显存带宽，MLP层算术强度约等于Batch Size，单请求下仅利用H100约1&#x2F;300算力。本文量化TTFT、延迟与吞吐的权衡，揭示内存墙本质，说明Batching为何是推理优化的核心。</p>
+
                         
                     </div>
 

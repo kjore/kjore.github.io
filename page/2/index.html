@@ -689,10 +689,8 @@
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            该笔记是对于开源项目 ai-agent-book中第三章的内容的个人思考与总结笔记。
-本章主线任务是回答Agent 应该记住什么、怎样存、怎样更新、怎样检索，以及如何判断记忆系统真的有用
-与第二章的上下文管理不同，本章的记忆系统是一个长期的、跨会话的记忆系统，主要用于存储和检索 Agent 的长期记忆。如何让 Agent 在对话结束后仍然记住用户、记住...
+                            <p>围绕Agent长期记忆的存储与检索，拆解记忆层次、存储格式与认知类型三维设计，结合重要性评分、聚类与抽象三层压缩机制，并给出基础回忆到主动服务的三层次评估框架。</p>
+
                         
                     </div>
 
@@ -759,12 +757,8 @@
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            开源模型调用使用 Hugging Face 的 transformers 库可以比较方便地调用开源大语言模型。为了先把调用链路跑通，这里尽量选择一个小模型：
+                            <p>以 Qwen2.5-0.5B-Instruct 为例，用 transformers 跑通 chat template、tokenizer 编码、generate 采样与解码全链路，并给出显存估算、参数调优及 FastAPI 本地服务化方案。</p>
 
-Qwen/Qwen2.5-0.5B-Instruct
-
-这个模型只有 0.5B 参数，适合本地学习和调试。它的能力不能和 7B、14B 甚至更大的模型相比，但胜在下载快、显存占用低、启动成本小。...
                         
                     </div>
 
@@ -836,26 +830,8 @@ Qwen/Qwen2.5-0.5B-Instruct
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            文本编码ASCII编码标准 ASCII 使用 7 个二进制位，共能表示 128 个字符。
-因为 7 位二进制的组合数量是：
+                            <p>对比ASCII、Unicode与UTF-8&#x2F;16&#x2F;32的字节占用差异，解释为何在UTF-8字节上训练tokenizer，并剖析BPE如何通过预分词与词表平衡序列长度和计算效率。</p>
 
-$$
-2^7 = 128
-$$
-
-编号范围是：
-
-$$
-0 \sim 127
-$$
-
-注意，0 到 127 一共有 128 个数，不是 127 个。
-例如：
-
-A 的 ASCII 码是 65
-a 的 ASCII 码是 97
-0 ...
                         
                     </div>
 
@@ -927,12 +903,8 @@ a 的 ASCII 码是 97
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            temperature和top-p采样在生成文本时，调整采样策略可以显著影响输出的多样性。两种常用的方法是temperature采样和top-p采样。temperature和Top-p都是
-高-&gt;随机，有创造力。
-低-&gt;确定，偏向保守。
-原理大模型核心任务是预测下一个最可能出现的词，该过程分为生成分数、转换概率、加权采样三个关键步骤。
-生成...
+                            <p>解析大模型采样参数：temperature通过缩放logit调节softmax概率分布，控制输出随机性；top-p按累加概率截断长尾词并重归一化，top-k仅保留前k个候选，三者共同决定生成多样性与稳定性。</p>
+
                         
                     </div>
 
@@ -1004,14 +976,8 @@ a 的 ASCII 码是 97
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            语言模型最核心的问题其实很简单：给定前面的词，预测下一个词。
+                            <p>语言模型演化主线是从N-gram频次统计到词嵌入、RNN&#x2F;LSTM序列建模，再到Transformer注意力机制，核心始终是扩大上下文、改进表示与增强长距离依赖建模能力。</p>
 
-$$
-P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid w_1,\dots,w_{t-1})
-$$
-
-但难点在于：上下文可能很长，词表可能很大，语言里还存在大量没有见过的新组合。因此语言模型的发展，基本就是一条不断扩大上下文、改进表示方式、增强长期...
                         
                     </div>
 
@@ -1083,13 +1049,8 @@ $$
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            为什么现在主流大模型用的都是transformer架构？
-2017年提出的原始transformer架构
-他与我们接下来所要学习的现代大模型架构是有一定出入的。
-首先，原始transformer使用编码器-解码器架构，而现代大语言模型使用解码器结构。这是因为编码器负责理解，解码器负责生成
-天然适合生成：
-GPT 不使用编码器，主要是因为它的核心任务是自...
+                            <p>对比原始Transformer与现代大模型架构差异，详解Decoder-only、Pre-Norm、RMSNorm、RoPE、SwiGLU等关键改进，并拆解Embedding、多头注意力与残差连接等核心组件的实现原理。</p>
+
                         
                     </div>
 
@@ -1161,8 +1122,8 @@ GPT 不使用编码器，主要是因为它的核心任务是自...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            直接将原始语料输入给LLM进行知识图谱构建的话，还是会因为幻觉产生不准确的实体，以及模糊或者错误关系。《LLMs for Knowledge Graph Construction and Reasoning: Recent Capabilities and Future Opportunities》中指出LLM更适合作为推理工具而不是少样本信息抽取器。...
+                            <p>针对LLM直接抽取易生幻觉的问题，提出先定义参数实体类型与关系类别约束，将三元组升级为含置信度、来源、条件的六元组，并结合目录树分块抽取构建数据库参数知识图谱。</p>
+
                         
                     </div>
 
@@ -1201,14 +1162,8 @@ GPT 不使用编码器，主要是因为它的核心任务是自...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            Neo4j1. 什么是Neo4jNeo4j是一个基于图形数据库的开源项目，专门用于存储和查询图形数据。它使用图形结构来表示数据，其中节点表示实体，边表示实体之间的关系。这种结构使得Neo4j非常适合处理复杂的关系数据，如社交网络、推荐系统和知识图谱等。
-2. Neo4j的存储方式Neo4j使用节点，关系，属性来存储数据。
+                            <p>以Neo4j为例讲解知识图谱入门：节点、关系、属性三元存储模型，以及Cypher查询语言的核心语法，涵盖模式匹配、可变长度路径、MERGE去重与聚合分页等实战要点。</p>
 
-节点（Node）：
-
-
-表示...
                         
                     </div>
 
@@ -1285,14 +1240,8 @@ GPT 不使用编码器，主要是因为它的核心任务是自...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            背景数据库异常种类繁多，不可能用预定义的规则全面覆盖，往往依靠DBA的专业知识进行逐步分析。然而，人类DBA和令人望而生畏的异常问题之间存在巨大差距。
+                            <p>D-Bot 通过摘要树知识提取、工具检索与树搜索推理，让 LLM 自动完成数据库异常诊断；多专家协作应对多根因场景，输出诊断报告而非直接改库。</p>
 
-培训一个DBA需要大量的时间，
-几乎不可能雇用足够的DBA来管理海量的数据库实例
-在紧急情况下，DBA分析问题可能需要较长时间，在这期间会造成巨大的经济损失。
-
-基于此，现在的数据库系统配备了半自动化...
                         
                     </div>
 
@@ -1364,9 +1313,8 @@ GPT 不使用编码器，主要是因为它的核心任务是自...
 
                     <div class="home-article-content markdown-body">
                         
-                            
-                            《Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning》
-探索 SQL 和 NoSQL 数据库自动化模式调优方法的实质性工作，也是首个提出用于评估和比较不同模式调优解决方案的分类体系的工作。本...
+                            <p>综述SQL与NoSQL自动化模式调优方法，首次提出评估分类体系，从代价模型、搜索策略与调优方式三个维度梳理现有方案，揭示动机与能力差距并指明未来研究方向。</p>
+
                         
                     </div>
 

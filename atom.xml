@@ -16,16 +16,13 @@
       <name>kjore</name>
     </author>
     <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
     <category term="memory" scheme="https://kjore.github.io/tags/memory/"/>
     <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
-    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
     <id>https://kjore.github.io/2026/12/28/A-MEM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
     <link href="https://kjore.github.io/2026/12/28/A-MEM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
     <published>2026-12-28T06:35:00.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p><strong>论文</strong>：<em>A-MEM: Agentic Memory for LLM Agents</em>（arXiv:2502.12110，NeurIPS]]>
-    </summary>
+    <summary>针对RAG记忆缺乏显式关联、写入依赖固定规则、旧记录不可修正三大缺陷，A-MEM以卡片盒笔记法构建结构化笔记与动态链接图，通过笔记构建、链接生成、记忆演化、检索四阶段实现LLM自主组织与双向更新。</summary>
     <title>A-MEM 论文学习笔记：Agentic Memory 的问题定义与系统架构</title>
     <updated>2026-12-28T06:40:00.000Z</updated>
   </entry>
@@ -39,9 +36,7 @@
     <id>https://kjore.github.io/2026/08/18/%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5/</id>
     <link href="https://kjore.github.io/2026/08/18/%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5/"/>
     <published>2026-08-17T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h2 id="提示注入的四种场景"><a href="#提示注入的四种场景" class="headerlink"]]>
-    </summary>
+    <summary>梳理直接、间接、记忆三类提示注入攻击场景，提出上下文来源标记与角色隔离、工具最小权限与参数校验、敏感操作二次确认及沙箱审计，并覆盖检索内容投毒防御。</summary>
     <title>提示注入与应对策略</title>
     <updated>2026-08-18T02:48:05.000Z</updated>
   </entry>
@@ -57,11 +52,7 @@
     <id>https://kjore.github.io/2026/08/15/DBA-Bench%E8%AE%BA%E6%96%87%E9%80%9A%E4%BF%97%E8%A7%A3%E8%AF%BB/</id>
     <link href="https://kjore.github.io/2026/08/15/DBA-Bench%E8%AE%BA%E6%96%87%E9%80%9A%E4%BF%97%E8%A7%A3%E8%AF%BB/"/>
     <published>2026-08-15T09:07:54.000Z</published>
-    <summary>
-      <![CDATA[<style>
-#article-container{color:var(--font-color);line-height:1.9;font-size:17px}
-#article-container h2{font-size:1.3rem;margin:2.6rem 0]]>
-    </summary>
+    <summary>DBA-Bench 以生产级故障场景评测 LLM 数据库运维 Agent，将诊断、修复与安全性分开打分，揭示最强模型安全修复率仅 17.9%，远低于人类 DBA 的 93.4%。</summary>
     <title>凌晨三点，数据库挂了，你让 AI 去修 — DBA-Bench 通俗解读</title>
     <updated>2026-08-15T09:43:14.000Z</updated>
   </entry>
@@ -75,9 +66,7 @@
     <id>https://kjore.github.io/2026/08/12/%E5%B7%A5%E5%85%B7/</id>
     <link href="https://kjore.github.io/2026/08/12/%E5%B7%A5%E5%85%B7/"/>
     <published>2026-08-11T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>该笔记是对于开源项目 <a class="link"   href="https://github.com/bojieli/ai-agent-book" >ai-agent-book<i class="fa-solid fa-arrow-up-right]]>
-    </summary>
+    <summary>系统梳理 Agent 工具的分类与设计原则，涵盖粒度权衡、描述规范、参数保真，以及感知、执行、协作、事件触发与用户沟通工具的实现要点，并对比主动工具发现与 Skills 两种大规模工具选择方案。</summary>
     <title>工具</title>
     <updated>2026-08-14T00:32:11.000Z</updated>
   </entry>
@@ -91,9 +80,7 @@
     <id>https://kjore.github.io/2026/08/11/H264%E9%97%AD%E7%9C%BC%E6%8A%BD%E5%B8%A7%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
     <link href="https://kjore.github.io/2026/08/11/H264%E9%97%AD%E7%9C%BC%E6%8A%BD%E5%B8%A7%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
     <published>2026-08-10T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>在 PPT、网页操作、数据看板这类屏幕录制视频里，不一定要先把每一帧都解码成图像再判断页面变化，而是可以先观察 H.264]]>
-    </summary>
+    <summary>针对PPT与界面录屏，提出“闭眼抽帧”方案：不解码全帧，仅依据H.264码流包大小的时间序列检测连续burst定位换页，过滤周期性I帧后解码少量稳定代表帧，并结合ASR与版面结构对齐。</summary>
     <title>H.264 与“闭眼抽帧”学习笔记</title>
     <updated>2026-08-13T01:49:29.000Z</updated>
   </entry>
@@ -107,9 +94,7 @@
     <id>https://kjore.github.io/2026/08/11/KDD_Cup_DataAgent_ASR%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
     <link href="https://kjore.github.io/2026/08/11/KDD_Cup_DataAgent_ASR%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
     <published>2026-08-10T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>这份笔记主要记录我对 DataAgent 赛题中视频 briefing 转写方案的理解。原始方案看起来并不复杂：先把视频里的旁白转成文字，再交给后面的 Agent 去理解任务、操作页面。但真正影响效果的地方不只是“选一个更强的 ASR]]>
-    </summary>
+    <summary>针对 DataAgent 视频 briefing 转写，采用 Whisper tiny 语言检测、Qwen 生成领域 initial_prompt、medium 正式转写并做繁简与数字归一化，规避 large-v3 末尾幻觉，显著降低术语错误。</summary>
     <title>ASR 方案学习笔记</title>
     <updated>2026-08-13T01:50:12.000Z</updated>
   </entry>
@@ -123,10 +108,7 @@
     <id>https://kjore.github.io/2026/08/10/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/</id>
     <link href="https://kjore.github.io/2026/08/10/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/"/>
     <published>2026-08-09T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p>参考：<a class="link"   href="https://bojieli.github.io/ai-agent-book/book/chapter2/" >《AI Agents in Depth》第 2 章：上下文工程<i]]>
-    </summary>
+    <summary>上下文工程解决 Agent 每一步该让模型看到什么、如何布局与压缩的问题。文章拆解消息角色与稳定前缀布局、KV/Prompt Cache 友好设计，以及自动与手动压缩的分层策略。</summary>
     <title>上下文工程</title>
     <updated>2026-08-13T03:26:27.000Z</updated>
   </entry>
@@ -143,9 +125,7 @@
     <id>https://kjore.github.io/2026/08/09/milvus/</id>
     <link href="https://kjore.github.io/2026/08/09/milvus/"/>
     <published>2026-08-08T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="一句话回答"><a href="#一句话回答" class="headerlink" title="一句话回答"></a>一句话回答</h1><p><strong>Milvus]]>
-    </summary>
+    <summary>从关系数据库与向量数据库的本质差异切入，讲清 Milvus 的存算分离架构、HNSW/IVF/DiskANN 索引选型与 Recall-Latency 权衡，并给出 RAG 场景下何时该用专用向量库的决策依据。</summary>
     <title>Milvus 从零到面试：RAG 向量数据库原理、架构、索引与选型</title>
     <updated>2026-08-09T09:32:51.000Z</updated>
   </entry>
@@ -160,9 +140,7 @@
     <id>https://kjore.github.io/2026/08/09/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/</id>
     <link href="https://kjore.github.io/2026/08/09/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/"/>
     <published>2026-08-08T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="一句话回答"><a href="#一句话回答" class="headerlink" title="一句话回答"></a>一句话回答</h1><p><strong>混合检索（Hybrid]]>
-    </summary>
+    <summary>混合检索并行执行BM25稀疏召回与向量稠密召回，经RRF分数融合与Reranker精排，弥补词汇鸿沟与语义泛化盲区，提升Recall@K与答案质量。</summary>
     <title>RAG 混合检索</title>
     <updated>2026-08-09T08:21:43.000Z</updated>
   </entry>
@@ -177,13 +155,7 @@
     <id>https://kjore.github.io/2026/08/05/codex+deepseek/</id>
     <link href="https://kjore.github.io/2026/08/05/codex+deepseek/"/>
     <published>2026-08-04T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<blockquote>
-<p>本文记录一次完整的 OpenCodex 实践过程，目标是让 Codex 同时使用 OpenAI 和 DeepSeek，并让 DeepSeek V4-Flash 作为 Codex 的默认子代理。</p>
-</blockquote>
-<hr>
-<h2]]>
-    </summary>
+    <summary>通过 OpenCodex 本地代理统一接入 GPT 与 DeepSeek，实现 Codex 主代理调用 DeepSeek V4-Flash 子代理，并给出 Provider、模型目录、ocx sync 与日志验证的完整排查链路。</summary>
     <title>在 Codex 中接入 GPT + DeepSeek，并配置 DeepSeek 子代理</title>
     <updated>2026-08-13T01:48:25.000Z</updated>
   </entry>
@@ -196,9 +168,7 @@
     <id>https://kjore.github.io/2026/07/28/%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F/</id>
     <link href="https://kjore.github.io/2026/07/28/%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F/"/>
     <published>2026-07-27T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>该笔记是对于开源项目 <a class="link"   href="https://github.com/bojieli/ai-agent-book" >ai-agent-book<i class="fa-solid fa-arrow-up-right]]>
-    </summary>
+    <summary>围绕Agent长期记忆的存储与检索，拆解记忆层次、存储格式与认知类型三维设计，结合重要性评分、聚类与抽象三层压缩机制，并给出基础回忆到主动服务的三层次评估框架。</summary>
     <title>记忆系统</title>
     <updated>2026-08-14T00:31:43.000Z</updated>
   </entry>
@@ -212,9 +182,7 @@
     <id>https://kjore.github.io/2026/07/10/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8/</id>
     <link href="https://kjore.github.io/2026/07/10/%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8/"/>
     <published>2026-07-09T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="开源模型调用"><a href="#开源模型调用" class="headerlink" title="开源模型调用"></a>开源模型调用</h1><p>使用 Hugging Face 的 <code>transformers</code>]]>
-    </summary>
+    <summary>以 Qwen2.5-0.5B-Instruct 为例，用 transformers 跑通 chat template、tokenizer 编码、generate 采样与解码全链路，并给出显存估算、参数调优及 FastAPI 本地服务化方案。</summary>
     <title>开源模型调用</title>
     <updated>2026-07-10T15:02:49.000Z</updated>
   </entry>
@@ -228,9 +196,7 @@
     <id>https://kjore.github.io/2026/07/10/%E6%96%87%E6%9C%AC%E7%BC%96%E7%A0%81%E4%B8%8Etokenizer/</id>
     <link href="https://kjore.github.io/2026/07/10/%E6%96%87%E6%9C%AC%E7%BC%96%E7%A0%81%E4%B8%8Etokenizer/"/>
     <published>2026-07-09T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="文本编码"><a href="#文本编码" class="headerlink" title="文本编码"></a>文本编码</h1><h2 id="ASCII编码"><a href="#ASCII编码" class="headerlink"]]>
-    </summary>
+    <summary>对比ASCII、Unicode与UTF-8/16/32的字节占用差异，解释为何在UTF-8字节上训练tokenizer，并剖析BPE如何通过预分词与词表平衡序列长度和计算效率。</summary>
     <title>文本编码与tokenizer</title>
     <updated>2026-07-10T14:55:07.000Z</updated>
   </entry>
@@ -244,9 +210,7 @@
     <id>https://kjore.github.io/2026/07/09/%E6%A8%A1%E5%9E%8B%E9%87%87%E6%A0%B7%E5%8F%82%E6%95%B0/</id>
     <link href="https://kjore.github.io/2026/07/09/%E6%A8%A1%E5%9E%8B%E9%87%87%E6%A0%B7%E5%8F%82%E6%95%B0/"/>
     <published>2026-07-08T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="temperature和top-p采样"><a href="#temperature和top-p采样" class="headerlink"]]>
-    </summary>
+    <summary>解析大模型采样参数：temperature通过缩放logit调节softmax概率分布，控制输出随机性；top-p按累加概率截断长尾词并重归一化，top-k仅保留前k个候选，三者共同决定生成多样性与稳定性。</summary>
     <title>大模型采样参数</title>
     <updated>2026-07-09T12:56:18.000Z</updated>
   </entry>
@@ -260,12 +224,7 @@
     <id>https://kjore.github.io/2026/07/09/%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E7%9A%84%E6%BC%94%E5%8C%96/</id>
     <link href="https://kjore.github.io/2026/07/09/%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E7%9A%84%E6%BC%94%E5%8C%96/"/>
     <published>2026-07-08T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>语言模型最核心的问题其实很简单：给定前面的词，预测下一个词。</p>
-<div class="mathjax-display">
-$$
-P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
-    </summary>
+    <summary>语言模型演化主线是从N-gram频次统计到词嵌入、RNN/LSTM序列建模，再到Transformer注意力机制，核心始终是扩大上下文、改进表示与增强长距离依赖建模能力。</summary>
     <title>语言模型的演化</title>
     <updated>2026-07-09T12:48:53.000Z</updated>
   </entry>
@@ -279,12 +238,7 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     <id>https://kjore.github.io/2026/07/08/transformer%E6%9E%B6%E6%9E%84/</id>
     <link href="https://kjore.github.io/2026/07/08/transformer%E6%9E%B6%E6%9E%84/"/>
     <published>2026-07-07T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>为什么现在主流大模型用的都是transformer架构？</p>
-<p>2017年提出的原始transformer架构</p>
-<p>他与我们接下来所要学习的现代大模型架构是有一定出入的。</p>
-<p>首先，原始transformer使用编码器-解码器架构，而现代大语言模]]>
-    </summary>
+    <summary>对比原始Transformer与现代大模型架构差异，详解Decoder-only、Pre-Norm、RMSNorm、RoPE、SwiGLU等关键改进，并拆解Embedding、多头注意力与残差连接等核心组件的实现原理。</summary>
     <title>Transformer架构详解</title>
     <updated>2026-07-08T14:06:37.000Z</updated>
   </entry>
@@ -295,9 +249,7 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     <id>https://kjore.github.io/2026/03/22/ThemeKG/</id>
     <link href="https://kjore.github.io/2026/03/22/ThemeKG/"/>
     <published>2026-03-21T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>直接将原始语料输入给LLM进行知识图谱构建的话，还是会因为幻觉产生不准确的实体，以及模糊或者错误关系。《<a class="link"   href="https://arxiv.org/abs/2305.13168" >LLMs for Knowledge Graph]]>
-    </summary>
+    <summary>针对LLM直接抽取易生幻觉的问题，提出先定义参数实体类型与关系类别约束，将三元组升级为含置信度、来源、条件的六元组，并结合目录树分块抽取构建数据库参数知识图谱。</summary>
     <title>ThemeKG在构建数据库参数信息这个特定主题的知识图谱上的启发</title>
     <updated>2026-07-08T13:35:08.000Z</updated>
   </entry>
@@ -312,9 +264,7 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     <id>https://kjore.github.io/2026/03/20/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E5%85%A5%E9%97%A8/</id>
     <link href="https://kjore.github.io/2026/03/20/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E5%85%A5%E9%97%A8/"/>
     <published>2026-03-20T07:28:02.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="Neo4j"><a href="#Neo4j" class="headerlink" title="Neo4j"></a>Neo4j</h1><h2 id="1-什么是Neo4j"><a href="#1-什么是Neo4j" class="headerlink"]]>
-    </summary>
+    <summary>以Neo4j为例讲解知识图谱入门：节点、关系、属性三元存储模型，以及Cypher查询语言的核心语法，涵盖模式匹配、可变长度路径、MERGE去重与聚合分页等实战要点。</summary>
     <title>知识图谱入门</title>
     <updated>2026-03-30T12:19:02.000Z</updated>
   </entry>
@@ -328,9 +278,7 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     <id>https://kjore.github.io/2026/03/14/dbot/</id>
     <link href="https://kjore.github.io/2026/03/14/dbot/"/>
     <published>2026-03-13T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<h1 id="背景"><a href="#背景" class="headerlink"]]>
-    </summary>
+    <summary>D-Bot 通过摘要树知识提取、工具检索与树搜索推理，让 LLM 自动完成数据库异常诊断；多专家协作应对多根因场景，输出诊断报告而非直接改库。</summary>
     <title>D-Bot：基于LLM的数据库诊断系统</title>
     <updated>2026-03-18T06:30:09.000Z</updated>
   </entry>
@@ -344,10 +292,7 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     <id>https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/</id>
     <link href="https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/"/>
     <published>2026-03-12T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>《Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning》</p>
-<p>探索 SQL 和 NoSQL]]>
-    </summary>
+    <summary>综述SQL与NoSQL自动化模式调优方法，首次提出评估分类体系，从代价模型、搜索策略与调优方式三个维度梳理现有方案，揭示动机与能力差距并指明未来研究方向。</summary>
     <title>自动模式设计综述</title>
     <updated>2026-03-14T06:11:12.000Z</updated>
   </entry>
