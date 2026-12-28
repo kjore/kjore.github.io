@@ -10,7 +10,43 @@
   <rights>All rights reserved 2026, kjore</rights>
   <subtitle>什么都不懂</subtitle>
   <title>kjore's blog</title>
-  <updated>2026-12-28T06:40:00.000Z</updated>
+  <updated>2026-12-28T08:20:00.000Z</updated>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="memory" scheme="https://kjore.github.io/tags/memory/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <id>https://kjore.github.io/2026/12/28/Memp%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
+    <link href="https://kjore.github.io/2026/12/28/Memp%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
+    <published>2026-12-28T08:20:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p><strong>论文</strong>：<em>Memp: Exploring Agent Procedural Memory</em>（arXiv:2508.06433）<br><strong>作者</strong>：Runnan Fang,]]>
+    </summary>
+    <title>Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新</title>
+    <updated>2026-12-28T08:20:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="memory" scheme="https://kjore.github.io/tags/memory/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <id>https://kjore.github.io/2026/12/28/AWM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
+    <link href="https://kjore.github.io/2026/12/28/AWM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
+    <published>2026-12-28T07:42:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p><strong>论文</strong>：<em>Agent Workflow Memory</em>（arXiv:2409.07429）<br><strong>作者</strong>：Zora Zhiruo Wang, Jiayuan Mao,]]>
+    </summary>
+    <title>AWM（Agent Workflow Memory）论文学习笔记</title>
+    <updated>2026-12-28T07:42:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>kjore</name>
@@ -267,33 +303,5 @@
     <summary>以Neo4j为例讲解知识图谱入门：节点、关系、属性三元存储模型，以及Cypher查询语言的核心语法，涵盖模式匹配、可变长度路径、MERGE去重与聚合分页等实战要点。</summary>
     <title>知识图谱入门</title>
     <updated>2026-03-30T12:19:02.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>kjore</name>
-    </author>
-    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
-    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
-    <category term="参数调优" scheme="https://kjore.github.io/tags/%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98/"/>
-    <id>https://kjore.github.io/2026/03/14/dbot/</id>
-    <link href="https://kjore.github.io/2026/03/14/dbot/"/>
-    <published>2026-03-13T16:00:00.000Z</published>
-    <summary>D-Bot 通过摘要树知识提取、工具检索与树搜索推理，让 LLM 自动完成数据库异常诊断；多专家协作应对多根因场景，输出诊断报告而非直接改库。</summary>
-    <title>D-Bot：基于LLM的数据库诊断系统</title>
-    <updated>2026-03-18T06:30:09.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>kjore</name>
-    </author>
-    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
-    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
-    <category term="综述" scheme="https://kjore.github.io/tags/%E7%BB%BC%E8%BF%B0/"/>
-    <id>https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/</id>
-    <link href="https://kjore.github.io/2026/03/13/%E7%B4%A2%E5%BC%95%E4%BC%98%E5%8C%96/"/>
-    <published>2026-03-12T16:00:00.000Z</published>
-    <summary>综述SQL与NoSQL自动化模式调优方法，首次提出评估分类体系，从代价模型、搜索策略与调优方式三个维度梳理现有方案，揭示动机与能力差距并指明未来研究方向。</summary>
-    <title>自动模式设计综述</title>
-    <updated>2026-03-14T06:11:12.000Z</updated>
   </entry>
 </feed>

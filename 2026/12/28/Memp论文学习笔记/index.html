@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kjore">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kjore.github.io/2026/12/28/memp论文学习笔记/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新">
+<meta property="og:url" content="https://kjore.github.io/2026/12/28/Memp%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/index.html">
+<meta property="og:site_name" content="kjore&#39;s blog">
+<meta property="og:description" content="kjore 的技术博客 — AI&#x2F;LLM、数据库与计算机系统学习笔记">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kjore.github.io/img/head.png">
+<meta property="article:published_time" content="2026-12-28T08:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-28T08:20:00.000Z">
+<meta property="article:author" content="kjore">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="memory">
+<meta property="article:tag" content="论文研读">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kjore.github.io/img/head.png">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/img/head.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/head.png">
+    <meta name="theme-color" content="#38BDF8">
+    <link rel="shortcut icon" href="/img/head.png">
+    <!--- Page Info-->
+    
+    <title>
+        
+            Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新 | kjore&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+        
+            
+    
+            
+    
+            
+                
+                    <script data-swup-reload-script>(function(){var k='REDEFINE-THEME-STATUS';if(!localStorage.getItem(k)){localStorage.setItem(k,JSON.stringify({isDark:true}));document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';if(document.body){document.body.classList.add('dark-mode');document.body.classList.remove('light-mode');}}})();</script>
+                
+    
+            
+                
+                    <link rel="stylesheet" href="/css/custom.css">
+                
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kjore.github.io","root":"/","language":"zh-CN","path":"search.json"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.75,"image_border_radius":"12px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"2.8rem","h2":"2.2rem","h3":"1.8rem","h4":"1.5rem","h5":"1.35rem","h6":"1.25rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":false,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"tokyo-night-dark"},"font":{"enable":true,"family":"JetBrains Mono","url":"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/img/banner-dark.webp","skip_dirs":[]}},"colors":{"primary":"#38BDF8","secondary":null,"default_mode":"dark"},"global":{"fonts":{"chinese":{"enable":true,"family":"Noto Sans SC","url":"https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap"},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1040px","sidebar_width":"220px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/img/head.png","description":"kjore 的技术博客 — AI/LLM、数据库与计算机系统学习笔记"},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/img/banner-light.webp","dark":"/img/banner-dark.webp"},"title":"kjore's blog","subtitle":{"text":["路虽远，行则将至","事虽难，不做不成","AI · Database · Systems"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":90,"backing_speed":60,"starting_delay":400,"backing_delay":1800,"loop":true,"smart_backspace":true},"text_color":{"light":"#ffffff","dark":"#f1f5f9"},"text_style":{"title_size":"3rem","subtitle_size":"1.35rem","line_height":1.3},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/kjore"},{"icon":"fa-brands fa-zhihu","url":"https://www.zhihu.com/people/19-30-31-12"},{"icon":"fa-solid fa-rss","url":"/atom.xml"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":true},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#0b0e14","right":"#0b0e14","transparency":75},"width":{"home":"1200px","pages":"1040px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"Archives":{"path":"/archives","icon":"fa-regular fa-box-archive"},"Categories":{"path":"/categories","icon":"fa-regular fa-folder"},"Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}},"search":{"enable":true,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"info","announcement":"专注 AI / LLM、数据库与计算机系统学习笔记","show_on_mobile":true,"links":{"归档":{"path":"/archives","icon":"fa-regular fa-box-archive"},"分类":{"path":"/categories","icon":"fa-regular fa-folder"},"标签":{"path":"/tags","icon":"fa-regular fa-tags"},"友链":{"path":"/link","icon":"fa-regular fa-link"},"关于":{"path":"/about","icon":"fa-regular fa-user"}}},"article_date_format":"YYYY-MM-DD","excerpt_length":180,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":4}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-terminal\" style=\"color: #38BDF8\"></i>","start":"2025/10/21 00:00:00","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2025/10/21 00:00:00","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="kjore's blog" type="application/atom+xml">
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/img/head.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                kjore&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                        >
+                                    <i class="fa-regular fa-box-archive fa-fw"></i>
+                                    归档
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/categories"
+                                        >
+                                    <i class="fa-regular fa-folder fa-fw"></i>
+                                    分类
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/tags"
+                                        >
+                                    <i class="fa-regular fa-tags fa-fw"></i>
+                                    标签
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/link"
+                                        >
+                                    <i class="fa-regular fa-link fa-fw"></i>
+                                    友链
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                        >
+                                    <i class="fa-regular fa-user fa-fw"></i>
+                                    关于
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        <li class="navbar-item search search-popup-trigger">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </li>
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>
+                                归档
+                            </span>
+                            
+                                <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>
+                                分类
+                            </span>
+                            
+                                <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>
+                                标签
+                            </span>
+                            
+                                <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/link"
+                        >
+                            <span>
+                                友链
+                            </span>
+                            
+                                <i class="fa-regular fa-link fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>
+                                关于
+                            </span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/archives"
+                        >
+                            <span>归档</span>
+                            <i class="fa-regular fa-box-archive fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">12</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">53</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="/img/head.png">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kjore</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-28 16:20</span>
+        <span class="mobile">2026-12-28 16:20</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-28 16:20</span>
+            <span class="mobile">2026-12-28 16:20</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/agent/">agent</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/memory/">memory</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/agent/">agent</a>&nbsp;
+                    </li>
+                
+                    <li>
+                        | <a href="/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/">论文研读</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+        <span class="article-wordcount article-meta-item">
+            <i class="fa-regular fa-typewriter"></i>&nbsp;<span>2.6k 字</span>
+        </span>
+    
+    
+        <span class="article-min2read article-meta-item">
+            <i class="fa-regular fa-clock"></i>&nbsp;<span>10 分钟</span>
+        </span>
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<blockquote>
+<p><strong>论文</strong>：<em>Memp: Exploring Agent Procedural Memory</em>（arXiv:2508.06433）<br><strong>作者</strong>：Runnan Fang, Yuan Liang, Xiaobin Wang, Jialong Wu, Shuofei Qiao, Pengjun Xie, Fei Huang, Huajun Chen, Ningyu Zhang（浙江大学 ZJUNLP &#x2F; 阿里巴巴）<br><strong>论文链接</strong>：<a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2508.06433" >https://arxiv.org/abs/2508.06433<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a><br><strong>代码仓库</strong>：<a class="link"   target="_blank" rel="noopener" href="https://github.com/zjunlp/MemP" >https://github.com/zjunlp/MemP<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+</blockquote>
+<p>在之前整理 <a href="/2026/12/28/AWM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">AWM 论文学习笔记</a> 时，我们看到 AWM 解决了“如何从成功轨迹里提炼抽象工作流”的问题，但它有两个明显的工程短板：<strong>没有外部检索（全量塞进上下文）</strong>，以及<strong>只做追加写入、不修正也不淘汰旧记忆</strong>。</p>
+<p><strong>$\text{Mem}^p$</strong> 正是沿着程序性记忆（Procedural Memory）这条线，系统拆解了程序性记忆的完整生命周期：<strong>构建（Build）→ 检索（Retrieve）→ 动态更新与淘汰（Update &amp; Deprecation）</strong>。</p>
+<hr>
+<h2 id="一、HEXO-MATH-INLINE-3-END-要解决什么问题？"><a href="#一、HEXO-MATH-INLINE-3-END-要解决什么问题？" class="headerlink" title="一、$\text{Mem}^p$ 要解决什么问题？"></a>一、$\text{Mem}^p$ 要解决什么问题？</h2><p>在多步交互环境（如网页&#x2F;具身操作、多约束规划、工具调用）中，Agent 的交互过程可以建模为马尔可夫决策过程（MDP），单次任务产出轨迹 $\tau = (s_0, a_0, o_1, \dots, s_T)$ 与完成度奖励 $r = R(\text{env}, s_T, \tau) \in [0, 1]$。</p>
+<p>现有程序性记忆方案在实际运行时普遍存在三个问题：</p>
+<ol>
+<li><strong>存储粒度单一</strong>：只存原始完整轨迹（Trajectory）容易过拟合到特定任务实例、泛化差；只存高层抽象脚本（Script）又容易丢掉关键的动作语法与执行细节。</li>
+<li><strong>缺少精准的按需检索</strong>：如果把积累的程序性记忆全量塞进上下文，任务增多后上下文迅速膨胀，无关经验还会干扰当前决策。</li>
+<li><strong>更新策略过于粗糙（只追加、不纠错、不淘汰）</strong>：大多数系统只是把新经验不断 append 进记忆库。当某条旧记忆在实际复用中暴露出缺陷或已经过时时，缺少原地修正与清理机制。</li>
+</ol>
+<p>$\text{Mem}^p$ 的目标是将常规策略 $\pi(a_t \mid s_t)$ 升级为带动态程序性记忆库的策略 $\pi_{m^p}(a_t \mid s_t)$，形式化定义更新算子为增、删、改的组合：</p>
+<div class="mathjax-display">
+$$
+M(t+1) = U\big(M(t), E(t), \tau_t\big), \quad U = \text{Add}(M_{\text{new}}) \ominus \text{Del}(M_{\text{obs}}) \oplus \text{Update}(M_{\text{est}})
+$$
+</div>
+<p>其中 $E(t)$ 表示任务执行反馈（成功、失败或性能指标），$M_{\text{new}}$ 为新增记忆，$M_{\text{obs}}$ 为待淘汰的过时记忆，$M_{\text{est}}$ 为需要依据反馈修正的已有记忆。</p>
+<hr>
+<h2 id="二、整体架构与三大核心模块"><a href="#二、整体架构与三大核心模块" class="headerlink" title="二、整体架构与三大核心模块"></a>二、整体架构与三大核心模块</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/image/Memp/method.png"
+                      alt="Memp 整体架构：Build、Retrieve 与 Update 闭环（来源：Memp 原论文 Figure 1）"
+                ></p>
+<p>如图所示，$\text{Mem}^p$ 由 <strong>Build（构建）</strong>、<strong>Retrieve（检索）</strong> 和 <strong>Update（更新）</strong> 三个阶段组成。</p>
+<h3 id="1-记忆构建（Build）：Script-Trajectory-混合的-Proceduralization"><a href="#1-记忆构建（Build）：Script-Trajectory-混合的-Proceduralization" class="headerlink" title="1. 记忆构建（Build）：Script + Trajectory 混合的 Proceduralization"></a>1. 记忆构建（Build）：Script + Trajectory 混合的 Proceduralization</h3><p>论文系统对比了四种记忆构建形态：</p>
+<ul>
+<li><strong>No Memory</strong>：无外部记忆的标准 ReAct 基线；</li>
+<li><strong>Trajectory</strong>：只保留原始成功轨迹，逐轮原样存入，检索后作为少样本示范（case-based）；</li>
+<li><strong>Script</strong>：让 LLM 对成功轨迹做总结，蒸馏为高层抽象步骤指导（rule-based）；</li>
+<li><strong>Proceduralization（最优方案）</strong>：将**高层抽象脚本（Script）<strong>与</strong>完整具体执行轨迹（Trajectory）**结合存储。</li>
+</ul>
+<p>论文在 TravelPlanner 和 ALFWorld 上的实验发现了一个很有意思的互补规律：<strong>Script 在未见过的测试分布（test split）上泛化更强，而 Trajectory 在与历史相似的任务（dev split）上精度更高</strong>；两者结合的 <code>Proceduralization</code> 在 GPT-4o、Claude-3.5-Sonnet、Qwen2.5-72B 三个底座上均取得最优效果，并显著减少平均执行步数。</p>
+<h3 id="2-记忆检索（Retrieve）：Query-与-AveFact-向量检索"><a href="#2-记忆检索（Retrieve）：Query-与-AveFact-向量检索" class="headerlink" title="2. 记忆检索（Retrieve）：Query 与 AveFact 向量检索"></a>2. 记忆检索（Retrieve）：Query 与 AveFact 向量检索</h3><p>构建好程序性记忆库后，当新任务 $t_{\text{new}}$ 到来时，通过余弦相似度从库中召回最相关的 Top-$k$ 条程序性记忆并注入上下文：</p>
+<div class="mathjax-display">
+$$
+m_{\text{retrieved}} = \arg\max_{m^{p_i} \in \text{Mem}} \frac{\phi(t_{\text{new}}) \cdot \phi(t_i)}{\|\phi(t_{\text{new}})\| \|\phi(t_i)\|}
+$$
+</div>
+<p>论文对比了三种检索 Key 的构造方式：</p>
+<ul>
+<li><strong>Random Sample</strong>：不按相似度检索，随机抽取记忆（用于验证检索本身是否有效）；</li>
+<li><strong>Query</strong>：直接对任务描述文本编码作为 Key；</li>
+<li><strong>AveFact</strong>：先用 LLM 从任务描述中提取核心关键词&#x2F;要素（facts），再对匹配要素的向量相似度取平均作为检索依据。</li>
+</ul>
+<p>实验结果显示，<strong>Query 和 AveFact 显著优于随机抽样</strong>，其中 <strong>AveFact</strong> 通过聚焦任务核心要素，在 TravelPlanner 上对 GPT-4o、Claude-3.5-Sonnet 和 Qwen2.5-72B 的常识约束指标（#CS）均取得最高分。</p>
+<h3 id="3-记忆更新与淘汰（Update-Deprecation）"><a href="#3-记忆更新与淘汰（Update-Deprecation）" class="headerlink" title="3. 记忆更新与淘汰（Update &amp; Deprecation）"></a>3. 记忆更新与淘汰（Update &amp; Deprecation）</h3><p>$\text{Mem}^p$ 按批处理流式推进（每完成 $t$ 个测试任务刷新一次记忆库），对比了三种在线更新策略，并配合淘汰机制清理低效记忆：</p>
+<ul>
+<li><strong>Vanilla Memory Update</strong>：每完成 $t$ 个任务，把所有轨迹直接提炼并追加进记忆库；</li>
+<li><strong>Validation（验证过滤）</strong>：只抽取执行成功的黄金轨迹（Golden Trajectory）提炼入库，丢弃失败轨迹和冗余噪声；</li>
+<li><strong>Adjustment（失败反思修正）</strong>：当<strong>检索出来的某条旧程序性记忆在实际执行中导致失败（Negative Trajectory）<strong>时，不简单丢弃这次失败，而是将</strong>原旧记忆 + 错误轨迹</strong>交给 LLM 反思原因，<strong>原地修正并替换原记忆</strong>；</li>
+<li><strong>Deprecation（删除淘汰）</strong>：跟踪记忆条目在复用过程中的成功率，若某条旧记忆反复出错、成功率过低，则直接删除（Delete），防止失效经验继续占用 Top-$k$ 召回名额。</li>
+</ul>
+<hr>
+<h2 id="三、结合-ALFWorld-具体例子走一遍完整流程"><a href="#三、结合-ALFWorld-具体例子走一遍完整流程" class="headerlink" title="三、结合 ALFWorld 具体例子走一遍完整流程"></a>三、结合 ALFWorld 具体例子走一遍完整流程</h2><p>拿论文中的主力环境 <strong>ALFWorld</strong>（文本家务操作任务）串起整个闭环：</p>
+<ol>
+<li><strong>第 1 题：构建记忆（Build &#x2F; Proceduralization）</strong><ul>
+<li><strong>任务 $q_1$</strong>：<code>&quot;put a hot apple in fridge&quot;</code>（把一个热苹果放进冰箱）。</li>
+<li>Agent 经过探索成功完成：<code>go to diningtable 1</code> → <code>take apple 1</code> → <code>go to microwave 1</code> → <code>heat apple 1 with microwave 1</code> → <code>go to fridge 1</code> → <code>put apple 1 in/on fridge 1</code>。</li>
+<li><strong>Validation</strong> 确认成功，执行 <strong>Proceduralization</strong> 存入记忆条 $m_1$：<ul>
+<li><strong>Key</strong>：任务描述向量（或核心要素 <code>[&quot;find apple&quot;, &quot;heat object&quot;, &quot;put in fridge&quot;]</code> 的 <code>AveFact</code> 向量）；</li>
+<li><strong>Script（抽象脚本）</strong>：1）在常见台面找到并拿起 <code>{object}</code>；2）去微波炉加热 <code>{object}</code>；3）前往 <code>{target_receptacle}</code> 放入 <code>{object}</code>；</li>
+<li><strong>Trajectory（关键动作片段）</strong>：保留 <code>heat {obj} with microwave 1</code> 等精确命令格式，防止后续乱猜动作语法。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>第 2 题：向量检索与复用（Retrieve）</strong><ul>
+<li><strong>任务 $q_2$</strong>：<code>&quot;put a hot potato in garbagecan&quot;</code>（把一个热土豆放进垃圾桶）。</li>
+<li>用 $q_2$ 的 Key 向量检索命中 $m_1$，注入上下文后，Agent 直接按“找土豆 → 微波炉加热 → 放进垃圾桶”一次完成，跳过大量无效试错。</li>
+</ul>
+</li>
+<li><strong>第 3 题：复用失败，触发原地修正（Adjustment）</strong><ul>
+<li><strong>任务 $q_3$</strong>：<code>&quot;put a hot mug in cabinet&quot;</code>（把一个热杯子放进柜子）。</li>
+<li>检索同样命中 $m_1$，Agent 加热杯子后走到 <code>cabinet 1</code> 直接执行 <code>put mug 1 in/on cabinet 1</code>，环境返回 <code>Nothing happens</code>（柜子门默认关闭，必须先 <code>open cabinet 1</code>），最终超时失败。</li>
+<li><strong>Adjustment</strong> 将旧记忆 $m_1$ 与此次失败轨迹交给 LLM 反思，定位到“步骤 3 漏了检查目标容器是否关闭”，<strong>原地将 $m_1$ 修正为 $m_1^*$</strong>（补充 <code>if it is closed, open it first</code>）。此后遇到 <code>cabinet</code>、<code>drawer</code>、<code>safe</code> 等关闭容器时即可一次做对。</li>
+</ul>
+</li>
+<li><strong>长期运行：淘汰失效记忆（Deprecation）</strong><ul>
+<li>若某条早期粗糙记忆在后续复用中成功率持续偏低，或已被修正后的更通用记忆覆盖，则触发删除淘汰，保持记忆库精简有效。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="四、主要实验结论"><a href="#四、主要实验结论" class="headerlink" title="四、主要实验结论"></a>四、主要实验结论</h2><ol>
+<li><strong>多底座一致提升（Build Policy）</strong>：以 GPT-4o 在 ALFWorld 上为例，No Memory 的 Dev &#x2F; Test 成功率为 <code>39.28 / 42.14</code>（平均 <code>23.76</code> 步）；使用 <code>Proceduralization</code> 后提升至 <strong><code>87.14 / 77.86</code></strong>，平均步数降至 <strong><code>15.01</code> 步</strong>。Claude-3.5-Sonnet 和 Qwen2.5-72B 上也呈现出相同趋势。</li>
+<li><strong>基线对比</strong>：在 GPT-4o + ALFWorld 对比中，表现排序为 <code>ReAct &lt; ExpeL &lt; AWM &lt; Memp</code>，$\text{Mem}^p$ 同时取得最高成功率与最少交互步数。</li>
+<li><strong>动态更新增益</strong>：在分组持续在线更新实验中，带反思纠错的 <code>Adjustment</code> 策略表现最好，到最后一组任务时相比次优策略高出 <code>+0.7</code> 分且节省 <code>14</code> 步。</li>
+<li><strong>跨模型迁移（强模型建库 → 弱模型用库）</strong>：论文把 GPT-4o 构建的程序性记忆直接迁移给参数更小的 <strong>Qwen2.5-14B-Instruct</strong> 在 TravelPlanner 上检索使用，显著提升了弱模型的表现，说明显式程序性记忆可以作为免微调的能力迁移载体。</li>
+</ol>
+<hr>
+<h2 id="五、与-AWM-的对比及面向数据库运维（DBA）Agent-的思考"><a href="#五、与-AWM-的对比及面向数据库运维（DBA）Agent-的思考" class="headerlink" title="五、与 AWM 的对比及面向数据库运维（DBA）Agent 的思考"></a>五、与 AWM 的对比及面向数据库运维（DBA）Agent 的思考</h2><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>AWM（Online 原版）</th>
+<th><strong>$\text{Mem}^p$</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>记忆形态</strong></td>
+<td>抽象工作流步骤（Workflow）</td>
+<td><strong>抽象脚本 + 细粒度轨迹混合（Proceduralization）</strong></td>
+</tr>
+<tr>
+<td><strong>检索方式</strong></td>
+<td>无检索，按网站全量拼入上下文</td>
+<td><strong>向量检索（Query &#x2F; AveFact）按需召回 Top-$k$</strong></td>
+</tr>
+<tr>
+<td><strong>失败处理</strong></td>
+<td>自评失败直接 <code>pass</code> 跳过</td>
+<td><strong>通过 <code>Adjustment</code> 结合失败轨迹原地修正旧记忆</strong></td>
+</tr>
+<tr>
+<td><strong>过时清理</strong></td>
+<td>只追加，无淘汰</td>
+<td><strong>按复用成功率触发 <code>Deprecation</code> 淘汰删除</strong></td>
+</tr>
+</tbody></table>
+<p>从架构上看，<strong>$\text{Mem}^p$ 比 AWM 更贴合数据库运维（DBA）Agent</strong>：</p>
+<ul>
+<li>数据库故障类型繁杂，必须靠外部检索（类似 <code>AveFact</code> 抽取核心症状要素）精准召回，不能全量塞 Prompt；</li>
+<li>DBA 排障既需要高层排查思路，也强依赖精确的系统视图 SQL 与安全修复语法（如 <code>CREATE INDEX CONCURRENTLY</code>），<code>Proceduralization</code> 混合形态非常对口；</li>
+<li>排障经验极易漏前置边界条件，<code>Adjustment</code> 和 <code>Deprecation</code> 能让排障 SOP 在持续运行中不断补漏和净化。</li>
+</ul>
+<p>但把 $\text{Mem}^p$ 落地到<strong>无真值标签的在线 DBA 场景</strong>时，有一个核心前提需要改造：<strong>$\text{Mem}^p$ 的 <code>Validation</code> 和 <code>Adjustment</code> 依赖准确的成败反馈（0&#x2F;1 reward）</strong>。在模拟基准里环境会直接给 reward，而真实在线运维中没有标准答案；如果完全依赖 LLM 主观自评，很容易把“治标不治本”的修复误判为成功、或把正确的 SOP 改坏。因此在 DBA 场景下，更稳妥的做法是用<strong>客观可验证的环境信号</strong>（修复后监控指标是否恢复、锁等待&#x2F;错误日志是否消除、SQL 执行是否报错、是否触碰安全约束）来驱动 <code>Validation</code> 和 <code>Adjustment</code>。</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新</li>
+        <li><strong>作者:</strong> kjore</li>
+        <li><strong>创建于
+                :</strong> 2026-12-28 16:20:00</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-12-28 16:20:00
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kjore.github.io/2026/12/28/Memp论文学习笔记/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/memory/">#memory</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/agent/">#agent</a>&nbsp;
+			</li>
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/">#论文研读</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/12/28/AWM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">AWM（Agent Workflow Memory）论文学习笔记</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "top";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kjore/kjore.github.io",
+                    "data-repo-id": "R_kgDOQFKzDQ",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOQFKzDc4DOUdU",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">Memp 论文学习笔记：Agent 程序性记忆的构建、检索与动态更新</div>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81HEXO-MATH-INLINE-3-END-%E8%A6%81%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%EF%BC%9F"><span class="nav-text">一、$\text{Mem}^p$ 要解决什么问题？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%8E%E4%B8%89%E5%A4%A7%E6%A0%B8%E5%BF%83%E6%A8%A1%E5%9D%97"><span class="nav-text">二、整体架构与三大核心模块</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E8%AE%B0%E5%BF%86%E6%9E%84%E5%BB%BA%EF%BC%88Build%EF%BC%89%EF%BC%9AScript-Trajectory-%E6%B7%B7%E5%90%88%E7%9A%84-Proceduralization"><span class="nav-text">1. 记忆构建（Build）：Script + Trajectory 混合的 Proceduralization</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E8%AE%B0%E5%BF%86%E6%A3%80%E7%B4%A2%EF%BC%88Retrieve%EF%BC%89%EF%BC%9AQuery-%E4%B8%8E-AveFact-%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2"><span class="nav-text">2. 记忆检索（Retrieve）：Query 与 AveFact 向量检索</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%AE%B0%E5%BF%86%E6%9B%B4%E6%96%B0%E4%B8%8E%E6%B7%98%E6%B1%B0%EF%BC%88Update-Deprecation%EF%BC%89"><span class="nav-text">3. 记忆更新与淘汰（Update &amp; Deprecation）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BB%93%E5%90%88-ALFWorld-%E5%85%B7%E4%BD%93%E4%BE%8B%E5%AD%90%E8%B5%B0%E4%B8%80%E9%81%8D%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="nav-text">三、结合 ALFWorld 具体例子走一遍完整流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E4%B8%BB%E8%A6%81%E5%AE%9E%E9%AA%8C%E7%BB%93%E8%AE%BA"><span class="nav-text">四、主要实验结论</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%8E-AWM-%E7%9A%84%E5%AF%B9%E6%AF%94%E5%8F%8A%E9%9D%A2%E5%90%91%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%90%E7%BB%B4%EF%BC%88DBA%EF%BC%89Agent-%E7%9A%84%E6%80%9D%E8%80%83"><span class="nav-text">五、与 AWM 的对比及面向数据库运维（DBA）Agent 的思考</span></a></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2025</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-terminal" style="color: #38BDF8"></i>&nbsp;&nbsp;<a href="/">kjore</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 53 篇文章
+                    </span>
+                    
+                        <span>
+                            共 187.8k 字
+                        </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+            
+                
+        
+                
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/mathjax-init.js" defer></script>
+                    
+        
+                
+
+                    
+                        <script data-swup-reload-script src="/js/theme-enhancements.js" defer></script>
+                    
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+		<li class="right-bottom-tools rss flex justify-center items-center">
+			<a class="flex justify-center items-center" href="/atom.xml" target="_blank">
+				<i class="fa-regular fa-rss"></i>
+			</a>
+		</li>
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="站内搜索您需要的内容..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script src="/js/build/libs/mermaid.min.js"></script>
+
+    
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>
