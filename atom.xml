@@ -10,7 +10,25 @@
   <rights>All rights reserved 2026, kjore</rights>
   <subtitle>什么都不懂</subtitle>
   <title>kjore's blog</title>
-  <updated>2026-08-18T02:48:05.000Z</updated>
+  <updated>2026-12-28T06:40:00.000Z</updated>
+  <entry>
+    <author>
+      <name>kjore</name>
+    </author>
+    <category term="agent" scheme="https://kjore.github.io/categories/agent/"/>
+    <category term="memory" scheme="https://kjore.github.io/tags/memory/"/>
+    <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
+    <id>https://kjore.github.io/2026/12/28/A-MEM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</id>
+    <link href="https://kjore.github.io/2026/12/28/A-MEM%E8%AE%BA%E6%96%87%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"/>
+    <published>2026-12-28T06:35:00.000Z</published>
+    <summary>
+      <![CDATA[<blockquote>
+<p><strong>论文</strong>：<em>A-MEM: Agentic Memory for LLM Agents</em>（arXiv:2502.12110，NeurIPS]]>
+    </summary>
+    <title>A-MEM 论文学习笔记：Agentic Memory 的问题定义与系统架构</title>
+    <updated>2026-12-28T06:40:00.000Z</updated>
+  </entry>
   <entry>
     <author>
       <name>kjore</name>
@@ -32,8 +50,8 @@
       <name>kjore</name>
     </author>
     <category term="ai4db" scheme="https://kjore.github.io/categories/ai4db/"/>
-    <category term="DBA" scheme="https://kjore.github.io/tags/DBA/"/>
     <category term="agent" scheme="https://kjore.github.io/tags/agent/"/>
+    <category term="DBA" scheme="https://kjore.github.io/tags/DBA/"/>
     <category term="论文解读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB/"/>
     <category term="DB运维" scheme="https://kjore.github.io/tags/DB%E8%BF%90%E7%BB%B4/"/>
     <id>https://kjore.github.io/2026/08/15/DBA-Bench%E8%AE%BA%E6%96%87%E9%80%9A%E4%BF%97%E8%A7%A3%E8%AF%BB/</id>
@@ -332,22 +350,5 @@ P(w_1,w_2,\dots,w_T)=\prod_{t=1}^{T}P(w_t\mid]]>
     </summary>
     <title>自动模式设计综述</title>
     <updated>2026-03-14T06:11:12.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>kjore</name>
-    </author>
-    <category term="AI4DB" scheme="https://kjore.github.io/categories/AI4DB/"/>
-    <category term="论文研读" scheme="https://kjore.github.io/tags/%E8%AE%BA%E6%96%87%E7%A0%94%E8%AF%BB/"/>
-    <category term="查询优化" scheme="https://kjore.github.io/tags/%E6%9F%A5%E8%AF%A2%E4%BC%98%E5%8C%96/"/>
-    <id>https://kjore.github.io/2026/03/11/GPTune/</id>
-    <link href="https://kjore.github.io/2026/03/11/GPTune/"/>
-    <published>2026-03-10T16:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>当前的调优系统通常利用贝叶斯优化（BO）或强化学习（RL）通过试错来探索空间 。然而，这些方法依然会产生高昂的调优成本，通常需要数百到数千次耗时的迭代才能找到理想配置 。</p>
-<p>难点]]>
-    </summary>
-    <title>参数调优《GPTune》</title>
-    <updated>2026-03-12T14:25:08.000Z</updated>
   </entry>
 </feed>
